@@ -66,13 +66,19 @@ a lista vive aqui e é atualizada a cada marco.
 - [x] **Validar localmente o fix do SError** (patch `hawaii-no-early-serror`,
   QEMU linux 29/29, ubuntu 32/32, rebuild de produção, `wdt` 28/28 e checker
   estático 8/8). Ver `validation/REGRESSION-20261129-192500-early-serror.md`.
-- [ ] **Terceiro ciclo controlado em `boot_a`** com a imagem
-  `37c7c69efbf60cf56c77510e34d94dd822a57ad0b5d3b8c8640c31c593d512d2`,
-  somente com aprovação explícita. O gate de hardware
-  (`reset_mode: (2)-(normal)`) continua em aberto.
-- [x] **Rejeitar a troca do GIC para `0x12000000`** sugerida por plano externo:
-  o DTB stock do aparelho diz `/soc/interrupt-controller@10000000`; `0x12000000`
-  é o valor errado do UMS512 já documentado em `hawaii.fdf.inc`.
+- [x] **Terceiro ciclo controlado em `boot_a`** com a imagem
+  `37c7c69efbf60cf56c77510e34d94dd822a57ad0b5d3b8c8640c31c593d512d2`:
+  DXE→BDS→**UEFI Shell em hardware**, sem exceção. Recuperado para `_b` com
+  `boot_b` intacto. Ver `validation/HARDWARE-CYCLE-20261129-193210.md`.
+- [x] **Gate 7 provado em hardware**: geração 1815 ficou vários minutos na
+  Shell sem `cm4_watchdog_timeout`; `reset_mode: (2)-(normal)` no boot seguinte.
+- [ ] **Gate 8 — armazenamento**: a Shell não enumerou `blk0:`/`fs0:`. Provar
+  localmente a cadeia BlockIo→Partition→Fat→`BOOTAA64.EFI` (UFS real ou
+  RAM disk/ESP via BootShim) antes de qualquer quarto ciclo.
+- [x] **Rejeitar as trocas de GIC sugeridas por planos externos**
+  (`0x12000000`, `0x14000000`): o DTB stock diz
+  `/soc/interrupt-controller@10000000`; os outros valores vêm do UMS512 e não
+  se aplicam ao hawaii.
 - [ ] **Commit/push** deste base port no fork `lu4nn3ry/edk2-sprd`.
 - [ ] Fechar o plano com Ubuntu Base CLI e, só depois, desktop/touch.
 

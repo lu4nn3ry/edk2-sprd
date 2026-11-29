@@ -11,7 +11,9 @@ a recuperação usa o slot `_b` e o backup em
 - Gates 1–6: SEC→PEI→DXE→BDS, GUI, kernel UMS9230, Shell determinístico,
   Linux/initramfs e Ubuntu Base/systemd provados em QEMU `virt`.
 - Gate 7 (`eaa5ca7`): desarme do watchdog AP no BootShim de produção, provado
-  por descompactação das duas variantes e por regressão QEMU 29/29 + 32/32.
+  por descompactação das duas variantes, por regressão QEMU 29/29 + 32/32 e,
+  desde o terceiro ciclo, em hardware (`reset_mode: (2)-(normal)` após a Shell
+  ficar vários minutos parada, sem `cm4_watchdog_timeout`).
 - Imagem assinada da **primeira tentativa**: `boot-hawaii-avb.img`, SHA-256
   `726a55a7f831a62f7d9032fcfd991ab634cb0971ff4a575586eb6106a70ce090` —
   reprovada: heap DXE de 15.8 MiB não comporta o FVMAIN de 28.7 MiB.
@@ -20,10 +22,11 @@ a recuperação usa o slot `_b` e o backup em
   O heap novo funcionou, mas o `ArmCpuDxe` abortou ao desemmascar SError; ver
   `validation/HARDWARE-CYCLE-20261129-185732.md` e
   `validation/REGRESSION-20261129-192500-early-serror.md`.
-- Imagem candidata ao terceiro ciclo (após o fix do early SError, **ainda não
-  usada em hardware**): SHA-256
-  `37c7c69efbf60cf56c77510e34d94dd822a57ad0b5d3b8c8640c31c593d512d2`.
-  Confirmar o hash no host imediatamente antes de qualquer novo ciclo.
+- Imagem do terceiro ciclo (após o fix do early SError, já usada em hardware):
+  SHA-256 `37c7c69efbf60cf56c77510e34d94dd822a57ad0b5d3b8c8640c31c593d512d2`.
+  Chegou à UEFI Shell em hardware; ver
+  `validation/HARDWARE-CYCLE-20261129-193210.md`. Próxima imagem (gate 8) ainda
+  não existe: confirmar o hash no host imediatamente antes de qualquer ciclo.
 - Artefatos QEMU (`qemu-virt.dtb`, ESP virtio) são validation-only e **não**
   entram na imagem de produção. O DTB stock permanece em `0x2125800`.
 
