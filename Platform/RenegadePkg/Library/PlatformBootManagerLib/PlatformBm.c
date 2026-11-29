@@ -453,8 +453,18 @@ VOID PlatformRegisterOptionsAndKeys(VOID)
   //
   // Register Simple Init GUI APP
   //
+  //
+  // In the QEMU-only validation build, keep Simple Init out of the boot
+  // category so BDS proceeds deterministically to the UEFI Shell option.
+  // Production builds still register it as a normal boot option.
+  //
   UINT16 OptionSimpleInit = PlatformRegisterFvBootOption(
-      &gSimpleInitFileGuid, L"Simple Init", LOAD_OPTION_ACTIVE);
+      &gSimpleInitFileGuid, L"Simple Init",
+#if defined(QEMU_SEMIHOST) && QEMU_SEMIHOST
+      LOAD_OPTION_ACTIVE | LOAD_OPTION_CATEGORY_APP);
+#else
+      LOAD_OPTION_ACTIVE);
+#endif
   Status = EfiBootManagerAddKeyOptionVariable(
       NULL, (UINT16)OptionSimpleInit, 0, &UP, NULL);
 #else

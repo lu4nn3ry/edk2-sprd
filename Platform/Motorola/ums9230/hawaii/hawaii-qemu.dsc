@@ -18,6 +18,13 @@
   SemihostLib|ArmPkg/Library/SemihostLib/SemihostLib.inf
   PlatformMemoryMapLib|Silicon/Spreadtrum/ums9230/Library/PlatformMemoryMapLibQemu/PlatformMemoryMapLibQemu.inf
 
+[BuildOptions.common]
+  # `-D QEMU_SEMIHOST=1` is a DSC macro, not a C preprocessor define. Pass
+  # the same flag to the compiler so PlatformBm.c can demote Simple Init to
+  # an APP-only option and let BDS boot the UEFI Shell deterministically.
+  # Keep the base hawaii flags because this section overrides them.
+  GCC:*_*_AARCH64_CC_FLAGS = -DENABLE_SIMPLE_INIT -DLOW_RAM -DQEMU_SEMIHOST=1
+
 [PcdsFixedAtBuild.common]
   # 28.7 MiB FVMAIN is decompressed into the DXE heap; stock 16 MiB is too small.
   gSprdTokenSpaceGuid.PcdUefiMemPoolSize|0x04000000

@@ -28,9 +28,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--log', type=Path, default=DEFAULT_LOG)
     ap.add_argument('--results', type=Path)
-    ap.add_argument('--gate', choices=('bds', 'full'), default='bds',
+    ap.add_argument('--gate', choices=('bds', 'full', 'shell'), default='bds',
                     help='bds: SEC/PEI/DXE/BDS proof (default); '
-                         'full: also require a clean SimpleInit/hand-off run')
+                         'full: also require a clean SimpleInit/hand-off run; '
+                         'shell: require a clean deterministic UEFI Shell boot')
     args = ap.parse_args()
 
     text = args.log.read_text(errors='replace') if args.log.exists() else ''
@@ -66,6 +67,20 @@ def main():
         check('simpleinit_splash', has(r'splash: logo draw successful'), 'splash drawn')
         check('simpleinit_stable', has(r'SimpleInitMain\.efi') and not has(r'SimpleInitMain\.dll'),
               'SimpleInit GUI completed without fault')
+    elif args.gate == 'shell':
+        check('no_synchronous_exception', not has(r'Synchronous Exception'), 'exception scan')
+        check('no_assert', not has(r'^ASSERT '), 'ASSERT scan')
+        check('shell_boot_selected', has(r'^\[Bds\]Booting UEFI Shell'), 'BDS selected Shell')
+        check('shell_efi_loaded', has(r'Loading driver at .* Shell\.efi'), 'Shell.efi dispatched')
+        check('simpleinit_not_booted',
+              not has(r'^\[Bds\]Booting Simple Init') and not has(r'SimpleInitMain\.efi'),
+              'Simple Init demoted out of the boot category')
+        platform_bm = (REPO / 'Platform/RenegadePkg/Library/PlatformBootManagerLib/PlatformBm.c').read_text()
+        check('qemu_define_reaches_compiler', 'GCC:*_*_AARCH64_CC_FLAGS' in dsc and
+              '-DQEMU_SEMIHOST=1' in dsc, 'DSC macro passed as a C preprocessor define')
+        check('platform_bm_guard', 'defined(QEMU_SEMIHOST) && QEMU_SEMIHOST' in platform_bm and
+              'LOAD_OPTION_CATEGORY_APP' in platform_bm,
+              'QEMU-only demotion of Simple Init in PlatformBm.c')
     else:
         checks.append({'name': 'post_bds_exception_observed',
                        'status': 'INFO',
