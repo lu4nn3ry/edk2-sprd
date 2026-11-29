@@ -20,7 +20,7 @@
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/UefiDriverEntryPoint.h>
 
-#define HAWAII_ESP_SIZE       0x00800000ULL
+#define HAWAII_ESP_SIZE       0x01000000ULL
 #define HAWAII_ESP_BLOCK_SIZE 512U
 
 #define HAWAII_ESP_SIGNATURE SIGNATURE_32 ('H', 'E', 'S', 'P')

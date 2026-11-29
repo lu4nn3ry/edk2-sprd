@@ -454,13 +454,14 @@ VOID PlatformRegisterOptionsAndKeys(VOID)
   // Register Simple Init GUI APP
   //
   //
-  // In the QEMU-only validation build, keep Simple Init out of the boot
-  // category so BDS proceeds deterministically to the UEFI Shell option.
-  // Production builds still register it as a normal boot option.
+  // In the QEMU validation build and in the hawaii Ubuntu production build,
+  // keep Simple Init out of the boot category so BDS proceeds to the UEFI
+  // Shell, which executes startup.nsh from the RAM ESP.  A normal hawaii build
+  // still registers it as a normal boot option.
   //
   UINT16 OptionSimpleInit = PlatformRegisterFvBootOption(
       &gSimpleInitFileGuid, L"Simple Init",
-#if defined(QEMU_SEMIHOST) && QEMU_SEMIHOST
+#if (defined(QEMU_SEMIHOST) && QEMU_SEMIHOST) || (defined(HAWAII_UBUNTU) && HAWAII_UBUNTU)
       LOAD_OPTION_ACTIVE | LOAD_OPTION_CATEGORY_APP);
 #else
       LOAD_OPTION_ACTIVE);

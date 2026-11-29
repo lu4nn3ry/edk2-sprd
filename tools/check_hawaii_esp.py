@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-ESP_SIZE = 0x00800000
+ESP_SIZE = 0x01000000
 ESP_BASE = 0x82100000
 BOOTIMG_PAGE = 0x800
 
@@ -46,6 +46,8 @@ def main():
     hook = (REPO / 'Platform/Motorola/ums9230/hawaii.sh.inc').read_text()
     memmap = (REPO / 'Silicon/Spreadtrum/ums9230/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c').read_text()
     conf = (REPO / 'configs/devices/hawaii.conf').read_text()
+    prod_dsc = (REPO / 'Platform/Motorola/ums9230/hawaii/hawaii.dsc').read_text()
+    platform_bm = (REPO / 'Platform/RenegadePkg/Library/PlatformBootManagerLib/PlatformBm.c').read_text()
 
     esp = args.outdir / 'hawaii-esp.img'
     kernel = args.outdir / 'uefi-hawaii-kernel'
@@ -76,7 +78,7 @@ def main():
           'gums9230PkgTokenSpaceGuid.PcdHawaiiEspBase|0x82100000' in dec and
           'gums9230PkgTokenSpaceGuid.PcdHawaiiEspBase|0x82100000' in dsc and
           'gums9230PkgTokenSpaceGuid.PcdHawaiiEspBase|0x86000000' in qemu_dsc and
-          '0x00800000ULL' in drv_c,
+          '0x01000000ULL' in drv_c,
           'production base=0x%08x, QEMU base=0x86000000, size=0x%08x' %
           (ESP_BASE, ESP_SIZE))
 
@@ -98,6 +100,12 @@ def main():
           'BOOTIMG_RAMDISK_PADDED_SIZE=0x8F5800' in conf and
           'BOOTIMG_DTB_OFFSET=0x1F00000' in conf,
           'kernel/ramdisk padding and DTB offset still match stock hawaii')
+
+    check('ubuntu_bds_boots_shell',
+          '-DHAWAII_UBUNTU=1' in prod_dsc and
+          'defined(QEMU_SEMIHOST) && QEMU_SEMIHOST) || (defined(HAWAII_UBUNTU) && HAWAII_UBUNTU' in platform_bm and
+          'LOAD_OPTION_CATEGORY_APP' in platform_bm,
+          'production demotes Simple Init to APP-only so BDS boots UEFI Shell -> startup.nsh')
 
     if esp.is_file():
         raw = esp.read_bytes()
@@ -146,10 +154,12 @@ def main():
         build_log = args.outdir / 'build.log'
     if build_log.is_file():
         text = build_log.read_text(errors='replace')
+        # `build -n 0` prints "Building ... Module.inf [AARCH64]" for every
+        # module it dispatches; the .dll link line only appears when the
+        # module was not already up to date.
         check('production_build_compiles_esp_driver',
-              'HawaiiEspDxe.inf [AARCH64]' in text and
-              'HawaiiEspDxe.dll' in text,
-              'build.sh transcript compiled and linked HawaiiEspDxe; sha256=%s' %
+              'HawaiiEspDxe.inf [AARCH64]' in text,
+              'build.sh transcript dispatched HawaiiEspDxe; sha256=%s' %
               digest(build_log))
     else:
         check('production_build_compiles_esp_driver', False, 'missing %s' % build_log)

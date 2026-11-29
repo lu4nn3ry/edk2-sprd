@@ -14,7 +14,7 @@
 !include Platform/Spreadtrum/ums9230/ums9230.dsc
 
 [BuildOptions.common]
-  GCC:*_*_AARCH64_CC_FLAGS = -DENABLE_SIMPLE_INIT -DLOW_RAM
+  GCC:*_*_AARCH64_CC_FLAGS = -DENABLE_SIMPLE_INIT -DLOW_RAM -DHAWAII_UBUNTU=1
 
 [PcdsFixedAtBuild.common]
   gSprdTokenSpaceGuid.PcdMipiFrameBufferWidth|720
