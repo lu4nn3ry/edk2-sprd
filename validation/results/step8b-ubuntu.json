@@ -1,0 +1,169 @@
+{
+  "gate": "hawaii-uefi-qemu-ubuntu",
+  "log": "/tmp/opencode/hawaii-qemu-out/qemu-run-wdtfix-ubuntu.log",
+  "log_sha256": "606713cdfec7f61301988c2aa35d45a9c643a4dde7f077767df87558e93efb12",
+  "checks": [
+    {
+      "name": "qemu_log_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-qemu-out/qemu-run-wdtfix-ubuntu.log"
+    },
+    {
+      "name": "sec_banner",
+      "status": "PASS",
+      "evidence": "SEC firmware banner"
+    },
+    {
+      "name": "mmu_configured",
+      "status": "PASS",
+      "evidence": "SEC MMU setup"
+    },
+    {
+      "name": "pei_started",
+      "status": "PASS",
+      "evidence": "PEI entry"
+    },
+    {
+      "name": "fv_decompressed",
+      "status": "PASS",
+      "evidence": "FV decompression"
+    },
+    {
+      "name": "dxe_core_loaded",
+      "status": "PASS",
+      "evidence": "DXE Core load"
+    },
+    {
+      "name": "dxe_core_running",
+      "status": "PASS",
+      "evidence": "DXE Core main"
+    },
+    {
+      "name": "bds_driver_loaded",
+      "status": "PASS",
+      "evidence": "BdsDxe dispatched"
+    },
+    {
+      "name": "bds_entry",
+      "status": "PASS",
+      "evidence": "BDS entry point reached"
+    },
+    {
+      "name": "bds_boot_option",
+      "status": "PASS",
+      "evidence": "BDS selected a boot option"
+    },
+    {
+      "name": "console_splitter_loaded",
+      "status": "PASS",
+      "evidence": "console drivers dispatched"
+    },
+    {
+      "name": "fat_driver_loaded",
+      "status": "PASS",
+      "evidence": "FAT filesystem driver dispatched"
+    },
+    {
+      "name": "no_synchronous_exception",
+      "status": "PASS",
+      "evidence": "exception scan"
+    },
+    {
+      "name": "no_assert",
+      "status": "PASS",
+      "evidence": "ASSERT scan"
+    },
+    {
+      "name": "shell_boot_selected",
+      "status": "PASS",
+      "evidence": "BDS selected Shell"
+    },
+    {
+      "name": "shell_efi_loaded",
+      "status": "PASS",
+      "evidence": "Shell.efi dispatched"
+    },
+    {
+      "name": "simpleinit_not_booted",
+      "status": "PASS",
+      "evidence": "Simple Init demoted out of the boot category"
+    },
+    {
+      "name": "qemu_define_reaches_compiler",
+      "status": "PASS",
+      "evidence": "DSC macro passed as a C preprocessor define"
+    },
+    {
+      "name": "platform_bm_guard",
+      "status": "PASS",
+      "evidence": "QEMU-only demotion of Simple Init in PlatformBm.c"
+    },
+    {
+      "name": "virtio_transport_installed",
+      "status": "PASS",
+      "evidence": "QEMU-only virtio-mmio DXE found a device"
+    },
+    {
+      "name": "virtio_blk_dispatched",
+      "status": "PASS",
+      "evidence": "virtio-blk block I/O driver dispatched"
+    },
+    {
+      "name": "kernel_started",
+      "status": "PASS",
+      "evidence": "Linux kernel console reached"
+    },
+    {
+      "name": "no_kernel_panic",
+      "status": "PASS",
+      "evidence": "userspace did not panic"
+    },
+    {
+      "name": "qemu_only_drivers",
+      "status": "PASS",
+      "evidence": "storage drivers only in QEMU FV include"
+    },
+    {
+      "name": "rootfs_mounted",
+      "status": "PASS",
+      "evidence": "kernel mounted the Ubuntu ext4 rootfs (not the FAT ESP)"
+    },
+    {
+      "name": "stable_root_device",
+      "status": "PASS",
+      "evidence": "root device selected by GPT PARTUUID, not discovery order"
+    },
+    {
+      "name": "systemd_started",
+      "status": "PASS",
+      "evidence": "systemd became PID 1 on the Ubuntu rootfs"
+    },
+    {
+      "name": "serial_getty",
+      "status": "PASS",
+      "evidence": "serial getty reached the login prompt on ttyAMA0"
+    },
+    {
+      "name": "ubuntu_handoff_marker",
+      "status": "PASS",
+      "evidence": "systemd unit printed the Ubuntu handoff marker"
+    },
+    {
+      "name": "gic_interface_pcd",
+      "status": "PASS",
+      "evidence": "QEMU GICv2 CPU interface"
+    },
+    {
+      "name": "dtb_store_outside_dxe_heap",
+      "status": "PASS",
+      "evidence": "saved DTB pointer outside 0x81000000 DXE heap"
+    },
+    {
+      "name": "production_dsc_unchanged",
+      "status": "PASS",
+      "evidence": "board PCDs/sechdr left untouched"
+    }
+  ],
+  "passed": true,
+  "total": 32
+}

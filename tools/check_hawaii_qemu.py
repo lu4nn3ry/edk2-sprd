@@ -197,15 +197,27 @@ def main():
                   'BOOTSHIM_FLAGS=-DHAWAII_WDT_DISARM=1' in build_log and
                   re.search(r'gcc .*BootShim\.S.*-DHAWAII_WDT_DISARM=1', build_log) is not None,
                   'production build transcript passed the define to make and gcc')
-            built_elf = REPO / 'tools/BootShim/BootShim.elf'
-            built_dis = ''
-            if built_elf.exists():
-                built_dis = subprocess.run(['aarch64-linux-gnu-objdump', '-d', str(built_elf)],
-                                           capture_output=True, text=True).stdout
+            # build.sh removes tools/BootShim/BootShim.elf when it finishes,
+            # so prove the sequence in the signed image it actually produced.
+            outdir_match = re.search(r'--outdir\s+(\S+)', build_log)
+            image = (Path(outdir_match.group(1)) / 'boot-hawaii-avb.img'
+                     if outdir_match else None)
+            image_bytes = image.read_bytes() if image and image.is_file() else b''
+            wdt_words = bytes.fromhex(
+                'c989acd2'  # movz x9,  #0x644e, lsl #16
+                '2aaa9cd2'  # movz x10, #0xe551
+                '2a2100b9'  # str w10, [x9, #0x20]  (unlock)
+                '3f0900b9'  # str wzr, [x9, #0x08]  (CTRL = 0)
+                '2a0080d2'  # movz x10, #0x1
+                '2a0d00b9'  # str w10, [x9, #0x0c]  (INT_CLR ack)
+                '3f2100b9'  # str wzr, [x9, #0x20]  (lock)
+                '9f3f03d5'  # dsb sy
+            )
+            offset = image_bytes.find(wdt_words) if image_bytes else -1
             check('built_bootshim_has_wdt',
-                  re.search(r'644e|e551|58705', built_dis, re.IGNORECASE) is not None and
-                  re.search(r'dsb\s+sy', built_dis) is not None,
-                  'on-disk production BootShim.elf contains the disarm')
+                  offset >= 0,
+                  'signed production image contains the full WDT disarm + INT_CLR ack'
+                  + (' at offset 0x%x' % offset if offset >= 0 else ''))
         check('stock_dtb_unchanged',
               digest(REPO / 'Platform/Motorola/ums9230/hawaii/hawaii-stock-dtb.img') ==
               '3db8098fbe2b609c9f663d3fbfc7bcf2cadd146fd21f6c47da9364c7f1437fd8',
