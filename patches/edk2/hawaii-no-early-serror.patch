@@ -1,0 +1,22 @@
+diff --git a/ArmPkg/Drivers/CpuDxe/Exception.c b/ArmPkg/Drivers/CpuDxe/Exception.c
+index 441f92d5..2d1969a9 100644
+--- a/ArmPkg/Drivers/CpuDxe/Exception.c
++++ b/ArmPkg/Drivers/CpuDxe/Exception.c
+@@ -62,9 +62,14 @@ InitializeExceptions (
+   // than when the OS unmasks them. This gives us a better chance of figuring
+   // out the cause.
+   //
+-  DEBUG_CODE (
+-    ArmEnableAsynchronousAbort ();
+-    );
++  // hawaii/UMS9230: cboot leaves an SError pending.  Unmasking it here makes
++  // ArmCpuDxe die with a recursive exception dump before BDS (PC +4 in
++  // ArmEnableAsynchronousAbort).  Keep the DEBUG build and leave SError
++  // masked, exactly as RELEASE builds do.
++  //
++  // DEBUG_CODE (
++  //   ArmEnableAsynchronousAbort ();
++  //   );
+ 
+   return Status;
+ }

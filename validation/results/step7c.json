@@ -1,0 +1,47 @@
+{
+  "gate": "hawaii-early-serror",
+  "passed": true,
+  "total": 8,
+  "checks": [
+    {
+      "name": "patch_file_present",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/edk2-sprd/patches/edk2/hawaii-no-early-serror.patch"
+    },
+    {
+      "name": "patch_removes_debug_unmask",
+      "status": "PASS",
+      "evidence": "idempotent patch reverses the DEBUG_CODE unmask"
+    },
+    {
+      "name": "build_applies_patch",
+      "status": "PASS",
+      "evidence": "build.sh applies the patch with the existing idempotent pattern"
+    },
+    {
+      "name": "source_unmask_disabled",
+      "status": "PASS",
+      "evidence": "Exception.c has no active DEBUG_CODE(ArmEnableAsynchronousAbort)"
+    },
+    {
+      "name": "built_driver_does_not_unmask_serror",
+      "status": "PASS",
+      "evidence": "0 call(s), dll sha256 b15453cc503cef5ec48cd8ba1d5e1ea72d9900a92c773394e405179a834617ef"
+    },
+    {
+      "name": "production_gic_matches_stock_dtb",
+      "status": "PASS",
+      "evidence": "GICD=0x10000000 GICR=0x10040000; stock DTB /soc/interrupt-controller@10000000"
+    },
+    {
+      "name": "wrong_ums512_gic_not_applied",
+      "status": "PASS",
+      "evidence": "the UMS512 GIC window stays out of the production map"
+    },
+    {
+      "name": "qemu_gic_override_intact",
+      "status": "PASS",
+      "evidence": "QEMU virt keeps its own GIC base"
+    }
+  ]
+}

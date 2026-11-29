@@ -58,9 +58,21 @@ a lista vive aqui e é atualizada a cada marco.
   novo), mas um driver DXE agora gera Synchronous Exception; recuperado em
   `_b` com `boot_b` intacto. Ver
   `validation/HARDWARE-CYCLE-20261129-185732.md`.
-- [ ] **Identificar o driver DXE do abort** a partir do log cru (`ESR`/`FAR`/
-  `ELR`, GUID real), corrigir localmente e só então pedir um terceiro ciclo.
-  O gate de hardware (`reset_mode: (2)-(normal)`) continua em aberto.
+- [x] **Identificar o driver DXE do abort**: é o `ArmCpuDxe`
+  (`B8D9777E-D72A-451F-9BDB-BAFB52A68415`, módulo de `0xC000` em
+  `0xFFD10000`). O PC `0x4894` é `ArmEnableAsynchronousAbort+4`: o build
+  DEBUG desemmascara SError e o cboot deixa um pendente no hawaii, causando
+  `Recursive exception occurred while dumping the CPU state` antes do BDS.
+- [x] **Validar localmente o fix do SError** (patch `hawaii-no-early-serror`,
+  QEMU linux 29/29, ubuntu 32/32, rebuild de produção, `wdt` 28/28 e checker
+  estático 8/8). Ver `validation/REGRESSION-20261129-192500-early-serror.md`.
+- [ ] **Terceiro ciclo controlado em `boot_a`** com a imagem
+  `37c7c69efbf60cf56c77510e34d94dd822a57ad0b5d3b8c8640c31c593d512d2`,
+  somente com aprovação explícita. O gate de hardware
+  (`reset_mode: (2)-(normal)`) continua em aberto.
+- [x] **Rejeitar a troca do GIC para `0x12000000`** sugerida por plano externo:
+  o DTB stock do aparelho diz `/soc/interrupt-controller@10000000`; `0x12000000`
+  é o valor errado do UMS512 já documentado em `hawaii.fdf.inc`.
 - [ ] **Commit/push** deste base port no fork `lu4nn3ry/edk2-sprd`.
 - [ ] Fechar o plano com Ubuntu Base CLI e, só depois, desktop/touch.
 

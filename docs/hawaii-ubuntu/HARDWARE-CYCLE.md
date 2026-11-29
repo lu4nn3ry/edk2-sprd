@@ -17,9 +17,13 @@ a recuperação usa o slot `_b` e o backup em
   reprovada: heap DXE de 15.8 MiB não comporta o FVMAIN de 28.7 MiB.
 - Imagem do segundo ciclo (após o fix do heap, já usada em hardware):
   SHA-256 `e6b1a34f9157aec69185f676e67a275cb9f07939f1b5da8b28a83632cd0d3533`.
-  O heap novo funcionou, mas falta corrigir o driver DXE que aborta; ver
-  `validation/HARDWARE-CYCLE-20261129-185732.md`. Confirmar o hash de qualquer
-  imagem futura no host imediatamente antes de um novo ciclo.
+  O heap novo funcionou, mas o `ArmCpuDxe` abortou ao desemmascar SError; ver
+  `validation/HARDWARE-CYCLE-20261129-185732.md` e
+  `validation/REGRESSION-20261129-192500-early-serror.md`.
+- Imagem candidata ao terceiro ciclo (após o fix do early SError, **ainda não
+  usada em hardware**): SHA-256
+  `37c7c69efbf60cf56c77510e34d94dd822a57ad0b5d3b8c8640c31c593d512d2`.
+  Confirmar o hash no host imediatamente antes de qualquer novo ciclo.
 - Artefatos QEMU (`qemu-virt.dtb`, ESP virtio) são validation-only e **não**
   entram na imagem de produção. O DTB stock permanece em `0x2125800`.
 

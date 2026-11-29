@@ -67,6 +67,14 @@ function _build(){
 	then
 		(cd "${_EDK2}" && git apply "${PATCH}")||exit "$?"
 	fi
+	# hawaii/UMS9230: cboot leaves an SError pending.  ArmPkg's DEBUG-only
+	# unmask makes ArmCpuDxe die with a recursive exception dump before BDS.
+	# Keep DEBUG logging but leave SError masked, as RELEASE builds do.
+	local SERROR_PATCH="${ROOTDIR}/patches/edk2/hawaii-no-early-serror.patch"
+	if [ -f "${SERROR_PATCH}" ] && ! (cd "${_EDK2}" && git apply --reverse --check "${SERROR_PATCH}" >/dev/null 2>&1)
+	then
+		(cd "${_EDK2}" && git apply "${SERROR_PATCH}")||exit "$?"
+	fi
 	# SimpleInit's free(NULL) computes CPOOL_HEAD from a NULL pointer before
 	# checking it, which faults as soon as the GUI frees an absent resource.
 	# Apply the same idempotent build-time patch pattern used for BaseTools.
