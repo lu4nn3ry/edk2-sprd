@@ -155,6 +155,9 @@ def main():
         check('wdt_unlock_clear_lock',
               all(token in asm for token in ('0xe551', '[x9, #0x20]', '[x9, #0x08]', 'dsb\tsy')),
               'unlock WDT_LOCK, clear WDT_CTRL, lock, dsb sy')
+        check('wdt_clear_sticky_int_raw',
+              '[x9, #0x0c]' in asm and 'movz\tx10, #0x1' in asm,
+              'acknowledge sticky WDT_INT_RAW bit 0 so the next boot does not wdgreboot')
         check('wdt_base_hawaii', '0x644e' in asm and '0x17980000' not in asm,
               'hawaii WDT base 0x644e0000, not stale UMS512 base')
         check('wdt_hook_production_only',
@@ -180,8 +183,9 @@ def main():
         check('production_bootshim_has_wdt',
               bool(prod_dis) and
               re.search(r'644e|e551|58705', prod_dis, re.IGNORECASE) is not None and
-              re.search(r'dsb\s+sy', prod_dis) is not None,
-              'production BootShim disassembly contains WDT writes')
+              re.search(r'dsb\s+sy', prod_dis) is not None and
+              re.search(r'str\s+w\d+, \[x9, #(?:0xc|12)\]', prod_dis) is not None,
+              'production BootShim disassembly contains WDT writes and INT_CLR ack')
         check('qemu_bootshim_has_no_wdt',
               bool(qemu_dis) and
               re.search(r'644e|e551|58705', qemu_dis, re.IGNORECASE) is None and

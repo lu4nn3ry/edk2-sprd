@@ -36,13 +36,20 @@ _StackSize:
 _Start:
 #ifdef HAWAII_WDT_DISARM
 	/* cboot leaves the AP watchdog clock enabled (androidboot.wdten=e551).
-	 * Disable it before copying the FD: unlock WDT_LOCK, clear WDT_CTRL and
-	 * lock again. Do not touch AON gates; their T606 bits are unvalidated.
-	 * x1 (payload pointer) and x2/x3 (copy scratch) stay untouched. */
+	 * Disable it before copying the FD: unlock WDT_LOCK, clear WDT_CTRL,
+	 * acknowledge any sticky pretimeout interrupt in WDT_INT_CLR, then lock
+	 * again. cboot prints `hw watchdog int raw status`: 0x8 is the normal
+	 * reset-raw bit on every A boot, 0x9 adds INT_RAW bit 0 and makes the
+	 * next cboot enter `wdgreboot` ~5.6s after postload. Clearing bit 0 here
+	 * breaks that loop. Do not touch AON gates or the reset-raw bit 3; their
+	 * T606 bits are unvalidated. x1 (payload pointer) and x2/x3 (copy
+	 * scratch) stay untouched. */
 	movz	x9, #0x644e, lsl #16
 	movz	x10, #0xe551
 	str	w10, [x9, #0x20]
 	str	wzr, [x9, #0x08]
+	movz	x10, #0x1
+	str	w10, [x9, #0x0c]
 	str	wzr, [x9, #0x20]
 	dsb	sy
 #endif

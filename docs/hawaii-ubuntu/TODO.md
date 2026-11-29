@@ -32,8 +32,8 @@ a lista vive aqui e é atualizada a cada marco.
 ## Próximo
 
 - [x] **Provar UEFI em execução até BDS**: SEC → PEI → DXE → BDS provado em QEMU via semihosting; gate 1 em `35bfd95` e `validation/REGRESSION-20261129-164011.md`. Falta handoff estável do boot application para o kernel.
-- [x] **Disarm do watchdog AP** `0x644e0000` antes do handoff: sequência no BootShim de produção, compile-time guardado (gate 7), provada em hardware na geração 1815 (`reset_mode: (2)-(normal)`, sem `cm4_watchdog_timeout`).
-- [ ] **Watchdog CM4 no ciclo Ubuntu**: geração 1829 (artefato `c281850c…`) chegou a `avb slot verify OK!`, `set_root_of_trust succeeded.` e `uboot postload`, mas sofreu `enter mode wdgreboot, consume time: 5643ms` logo depois — mesmo padrão da geração 1827. O gate 7 cobre só o watchdog AP em `0x644e0000`; falta isolar quem deixa/reabilita o `cm4_watchdog_timeout` no handoff do Ubuntu. Ver `validation/HARDWARE-CYCLE-20261129-230426.md`.
+- [x] **Disarm do watchdog AP** `0x644e0000` antes do handoff: sequência no BootShim de produção, compile-time guardado (gate 7) e presente na imagem gravada. A geração 1815 terminou em `reset_mode: (2)-(normal)`, mas foi uma boot curta de Shell — **não** prova sobrevivência com payload longo.
+- [ ] **Watchdog CM4 no ciclo Ubuntu**: geração 1829 (artefato `c281850c…`) chegou a `avb slot verify OK!`, `set_root_of_trust succeeded.` e `uboot postload`, mas sofreu `enter mode wdgreboot, consume time: 5643ms` logo depois — mesmo padrão da geração 1827. Comparação 1815 vs 1829 isolou a causa: `hw watchdog int raw status` `0x8` (normal) vs `0x9` (`INT_RAW` bit 0 grudado); o desarme anterior zerava `CTRL` mas não confirmava `WDT_INT_CLR`. O BootShim agora limpa o bit 0 em `0x0c` (`validation/WATCHDOG-CM4-ANALYSIS-20261129.md`), com build local e regressões QEMU feitos; falta o ciclo em hardware. Ver `validation/HARDWARE-CYCLE-20261129-230426.md`.
 - [x] **Boot application estável**: GUI do SimpleInit sobrevive ao `free(NULL)` (gate 2, `a5bc353`) e o build QEMU agora boota `UEFI Shell` de forma determinística (gate 4, `776aad9`).
 - [x] **Kernel Linux UMS9230**: build local do `ums9230-mainline` com config hawaii; gate 3 em `ae6c234` e `validation/REGRESSION-20261129-164902.md`.
 - [x] **DTS da board** `ums9230-moto-hawaii.dts` derivado do DTB stock; compilado junto com o kernel no gate 3.
@@ -71,8 +71,11 @@ a lista vive aqui e é atualizada a cada marco.
   `37c7c69efbf60cf56c77510e34d94dd822a57ad0b5d3b8c8640c31c593d512d2`:
   DXE→BDS→**UEFI Shell em hardware**, sem exceção. Recuperado para `_b` com
   `boot_b` intacto. Ver `validation/HARDWARE-CYCLE-20261129-193210.md`.
-- [x] **Gate 7 provado em hardware**: geração 1815 ficou vários minutos na
-  Shell sem `cm4_watchdog_timeout`; `reset_mode: (2)-(normal)` no boot seguinte.
+- [x] **Gate 7 provado em hardware (escopo limitado)**: geração 1815 terminou
+  em `reset_mode: (2)-(normal)` sem `cm4_watchdog_timeout`, mas foi uma boot
+  curta de Shell/fastboot. Isso prova que o desarme compilou e chegou à imagem,
+  não que um payload longo (Ubuntu) sobrevive. Ver
+  `validation/WATCHDOG-CM4-ANALYSIS-20261129.md`.
 - [x] **Gate 8a — RAM disk/ESP provado localmente**: ESP FAT32 de 8 MiB é
   anexado ao `boot.img`, copiado pelo BootShim para `0x82100000` e publicado
   como BlockIo por `HawaiiEspDxe`; no QEMU o mesmo ESP é carregado em
