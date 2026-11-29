@@ -62,7 +62,7 @@ Painel real (confirmado por `dmesg`): `lcd_nt36525c_boe_mipi_fhd`, 720x1600, 4 l
 - [x] BootShim hawaii-safe integrado ao `build.sh`.
 - [x] Build do firmware sem flash; emitir `uefi-hawaii-kernel`.
 - [x] `boot.img` v2 com DTB stock e AVB `add_hash_footer`, gerado pelo build.
-- [ ] DTS mainline + painel NT36525C + config Ubuntu. Fragmento de config (`configs/hawaii-kernel.config`) e DTS mínimo (`configs/hawaii-board.dts`) criados; build local de validação em andamento.
+- [x] DTS mainline e config do kernel hawaii (`configs/hawaii-kernel.config`, `configs/hawaii-board.dts`) com build local validado no gate 3 (`ae6c234`). Falta o driver do painel NT36525C e a config Ubuntu.
 - [x] Prova em QEMU/serial de SEC → PEI → DXE → BDS (gate 1, commit `35bfd95`). Falta o boot application entregar o kernel de forma estável: SimpleInit GUI falha em `free(NULL)` e está sendo corrigido por patch de build; alternativa é usar a boot option `UEFI Shell`.
 - [ ] Ciclo único controlado em `boot_a`, restaurando slot `_b`.
 
