@@ -32,7 +32,8 @@ a lista vive aqui e é atualizada a cada marco.
 ## Próximo
 
 - [x] **Provar UEFI em execução até BDS**: SEC → PEI → DXE → BDS provado em QEMU via semihosting; gate 1 em `35bfd95` e `validation/REGRESSION-20261129-164011.md`. Falta handoff estável do boot application para o kernel.
-- [x] **Disarm do watchdog** `0x644e0000` antes do handoff: sequência no BootShim de produção, compile-time guardado e provada estaticamente no gate 7; a prova real em hardware (`reset_mode: (2)-(normal)`) segue pendente.
+- [x] **Disarm do watchdog AP** `0x644e0000` antes do handoff: sequência no BootShim de produção, compile-time guardado (gate 7), provada em hardware na geração 1815 (`reset_mode: (2)-(normal)`, sem `cm4_watchdog_timeout`).
+- [ ] **Watchdog CM4 no ciclo Ubuntu**: geração 1829 (artefato `c281850c…`) chegou a `avb slot verify OK!`, `set_root_of_trust succeeded.` e `uboot postload`, mas sofreu `enter mode wdgreboot, consume time: 5643ms` logo depois — mesmo padrão da geração 1827. O gate 7 cobre só o watchdog AP em `0x644e0000`; falta isolar quem deixa/reabilita o `cm4_watchdog_timeout` no handoff do Ubuntu. Ver `validation/HARDWARE-CYCLE-20261129-230426.md`.
 - [x] **Boot application estável**: GUI do SimpleInit sobrevive ao `free(NULL)` (gate 2, `a5bc353`) e o build QEMU agora boota `UEFI Shell` de forma determinística (gate 4, `776aad9`).
 - [x] **Kernel Linux UMS9230**: build local do `ums9230-mainline` com config hawaii; gate 3 em `ae6c234` e `validation/REGRESSION-20261129-164902.md`.
 - [x] **DTS da board** `ums9230-moto-hawaii.dts` derivado do DTB stock; compilado junto com o kernel no gate 3.
