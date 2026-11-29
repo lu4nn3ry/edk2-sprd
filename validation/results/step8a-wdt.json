@@ -1,0 +1,149 @@
+{
+  "gate": "hawaii-uefi-qemu-wdt",
+  "log": "/tmp/opencode/hawaii-qemu-out/qemu-run-esp8b-linux.log",
+  "log_sha256": "90203eaed73cbccb61b3db62a5235f7b726e59ab2e4f66f47104212978e7e319",
+  "checks": [
+    {
+      "name": "qemu_log_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-qemu-out/qemu-run-esp8b-linux.log"
+    },
+    {
+      "name": "sec_banner",
+      "status": "PASS",
+      "evidence": "SEC firmware banner"
+    },
+    {
+      "name": "mmu_configured",
+      "status": "PASS",
+      "evidence": "SEC MMU setup"
+    },
+    {
+      "name": "pei_started",
+      "status": "PASS",
+      "evidence": "PEI entry"
+    },
+    {
+      "name": "fv_decompressed",
+      "status": "PASS",
+      "evidence": "FV decompression"
+    },
+    {
+      "name": "dxe_core_loaded",
+      "status": "PASS",
+      "evidence": "DXE Core load"
+    },
+    {
+      "name": "dxe_core_running",
+      "status": "PASS",
+      "evidence": "DXE Core main"
+    },
+    {
+      "name": "bds_driver_loaded",
+      "status": "PASS",
+      "evidence": "BdsDxe dispatched"
+    },
+    {
+      "name": "bds_entry",
+      "status": "PASS",
+      "evidence": "BDS entry point reached"
+    },
+    {
+      "name": "bds_boot_option",
+      "status": "PASS",
+      "evidence": "BDS selected a boot option"
+    },
+    {
+      "name": "console_splitter_loaded",
+      "status": "PASS",
+      "evidence": "console drivers dispatched"
+    },
+    {
+      "name": "fat_driver_loaded",
+      "status": "PASS",
+      "evidence": "FAT filesystem driver dispatched"
+    },
+    {
+      "name": "wdt_disarm_conditional",
+      "status": "PASS",
+      "evidence": "BootShim disarm block is compile-time conditional"
+    },
+    {
+      "name": "wdt_unlock_clear_lock",
+      "status": "PASS",
+      "evidence": "unlock WDT_LOCK, clear WDT_CTRL, lock, dsb sy"
+    },
+    {
+      "name": "wdt_base_hawaii",
+      "status": "PASS",
+      "evidence": "hawaii WDT base 0x644e0000, not stale UMS512 base"
+    },
+    {
+      "name": "wdt_hook_production_only",
+      "status": "PASS",
+      "evidence": "hawaii hook passes the define only outside QEMU_SEMIHOST"
+    },
+    {
+      "name": "wdt_hook_autoloaded",
+      "status": "PASS",
+      "evidence": "hook sits where build.sh sources it; no stray copy under hawaii/"
+    },
+    {
+      "name": "wdt_flags_wired",
+      "status": "PASS",
+      "evidence": "BootShim Makefile/build.sh forward device flags"
+    },
+    {
+      "name": "cross_toolchain_available",
+      "status": "PASS",
+      "evidence": "local cross toolchain for variant disassembly"
+    },
+    {
+      "name": "production_bootshim_has_wdt",
+      "status": "PASS",
+      "evidence": "production BootShim disassembly contains WDT writes"
+    },
+    {
+      "name": "qemu_bootshim_has_no_wdt",
+      "status": "PASS",
+      "evidence": "QEMU BootShim disassembly has no WDT sequence"
+    },
+    {
+      "name": "wdt_flag_reached_compiler",
+      "status": "PASS",
+      "evidence": "production build transcript passed the define to make and gcc"
+    },
+    {
+      "name": "built_bootshim_has_wdt",
+      "status": "PASS",
+      "evidence": "on-disk production BootShim.elf contains the disarm"
+    },
+    {
+      "name": "stock_dtb_unchanged",
+      "status": "PASS",
+      "evidence": "stock hawaii DTB hash preserved"
+    },
+    {
+      "name": "bootimg_geometry_unchanged",
+      "status": "PASS",
+      "evidence": "production boot.img offsets/partition size preserved"
+    },
+    {
+      "name": "gic_interface_pcd",
+      "status": "PASS",
+      "evidence": "QEMU GICv2 CPU interface"
+    },
+    {
+      "name": "dtb_store_outside_dxe_heap",
+      "status": "PASS",
+      "evidence": "saved DTB pointer outside 0x81000000 DXE heap"
+    },
+    {
+      "name": "production_dsc_unchanged",
+      "status": "PASS",
+      "evidence": "board PCDs/sechdr left untouched"
+    }
+  ],
+  "passed": true,
+  "total": 28
+}

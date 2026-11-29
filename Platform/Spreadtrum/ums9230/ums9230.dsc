@@ -23,6 +23,9 @@
 !include Silicon/Spreadtrum/SprdPkg/SprdCommonDsc.inc
 
 [PcdsFixedAtBuild.common]
+  # Production default; hawaii-qemu.dsc overrides it for the loader-staged ESP.
+  gums9230PkgTokenSpaceGuid.PcdHawaiiEspBase|0x82100000
+
   gArmTokenSpaceGuid.PcdSystemMemoryBase|0x80000000         # Starting address
   gArmTokenSpaceGuid.PcdSystemMemorySize|0x80000000         # 4GiB profile boundary
 

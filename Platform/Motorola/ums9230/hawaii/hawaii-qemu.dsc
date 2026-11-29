@@ -37,6 +37,10 @@
   GCC:*_*_AARCH64_CC_FLAGS = -DENABLE_SIMPLE_INIT -DLOW_RAM -DQEMU_SEMIHOST=1
 
 [PcdsFixedAtBuild.common]
+  # Validation-only RAM ESP. run_hawaii_qemu.sh loads the same FAT image at
+  # this address with QEMU's -device loader when RAM_ESP=1; production keeps
+  # 0x82100000 via the BootShim copy.
+  gums9230PkgTokenSpaceGuid.PcdHawaiiEspBase|0x86000000
   # 28.7 MiB FVMAIN is decompressed into the DXE heap; stock 16 MiB is too small.
   # Production moves the pool to 0x94400000; this validation build keeps the
   # original base because PlatformMemoryMapLibQemu describes the heap there.

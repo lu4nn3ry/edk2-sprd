@@ -1,0 +1,3 @@
+HAWAII-ESP-BLOCKIO-OK
+RAM disk ESP staged by BootShim for the UMS9230/hawaii UEFI port.
+DiskIo -> PartitionDxe -> FatDxe must expose this volume as fs0:.

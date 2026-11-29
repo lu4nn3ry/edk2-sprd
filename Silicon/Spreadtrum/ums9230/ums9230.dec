@@ -11,3 +11,8 @@
   gums9230PkgTokenSpaceGuid        = { 0x32cba3d5, 0x05df, 0x4f84, {0x93, 0x5d, 0x9a, 0x61, 0x8a, 0xf5, 0x5a, 0x79 } }
 
 [PcdsFixedAtBuild.common]
+  # Base of the 8 MiB FAT32 RAM ESP staged by the production BootShim. The
+  # QEMU validation DSC overrides this to a free address loaded with QEMU's
+  # -device loader so the same BlockIo -> Partition -> Fat -> Shell chain can
+  # be proven locally before any hardware write.
+  gums9230PkgTokenSpaceGuid.PcdHawaiiEspBase|0x82100000|UINT64|0x00000001

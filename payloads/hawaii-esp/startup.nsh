@@ -1,0 +1,3 @@
+echo off
+echo HAWAII-ESP-BLOCKIO-OK
+type HAWAII-ESP.TXT

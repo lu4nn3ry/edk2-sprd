@@ -46,6 +46,21 @@ _Start:
 	str	wzr, [x9, #0x20]
 	dsb	sy
 #endif
+#ifdef HAWAII_ESP_COPY
+	/* The RAM-disk ESP follows the firmware in the loaded kernel region.
+	 * Copy it first: the firmware destination (0x80800000) overlaps the
+	 * ESP source once the firmware has been moved. x1 still points at
+	 * _Payload; x2/x3/x4/x5/x6 are scratch and are reloaded below. */
+	ldr		x7, _EspOffset
+	add		x4, x1, x7
+	movz	x5, #0x8210, lsl #16
+	ldr		x6, _EspLength
+_EspCopyLoop:
+	ldp		x2, x3, [x4], #16
+	stp		x2, x3, [x5], #16
+	subs	x6, x6, #16
+	b.ne		_EspCopyLoop
+#endif
 	mov		x4, x1
 	ldr		x5, _StackBase
 	cmp		x4, x5
@@ -69,6 +84,14 @@ _Dead:
 _CopyLength:
 	/* Only the firmware is copied; the header stays where cboot loaded it. */
 	.quad UEFI_SIZE
+
+#ifdef HAWAII_ESP_COPY
+_EspOffset:
+	/* Offset of the ESP from _Payload: immediately after the FD. */
+	.quad UEFI_SIZE
+_EspLength:
+	.quad HAWAII_ESP_SIZE
+#endif
 
 .text
 .align 4

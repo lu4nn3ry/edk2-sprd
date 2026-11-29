@@ -1,0 +1,71 @@
+{
+  "gate": "hawaii-ram-esp-qemu",
+  "passed": true,
+  "total": 12,
+  "checks": [
+    {
+      "name": "qemu_ram_esp_log_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-qemu-out/qemu-run-ram-esp3.log"
+    },
+    {
+      "name": "firmware_reached_bds",
+      "status": "PASS",
+      "evidence": "SEC/PEI/DXE reached BDS"
+    },
+    {
+      "name": "esp_driver_installed_blockio",
+      "status": "PASS",
+      "evidence": "HawaiiEspDxe published the loader-staged volume"
+    },
+    {
+      "name": "partition_and_fat_mounted",
+      "status": "PASS",
+      "evidence": "DiskIo/PartitionDxe/FatDxe dispatched against the volume"
+    },
+    {
+      "name": "shell_opened_startup_from_esp",
+      "status": "PASS",
+      "evidence": "Shell read startup.nsh from the RAM ESP (fs0:)"
+    },
+    {
+      "name": "shell_efi_loaded",
+      "status": "PASS",
+      "evidence": "Shell.efi dispatched from the FV"
+    },
+    {
+      "name": "runner_omits_virtio_esp_when_requested",
+      "status": "PASS",
+      "evidence": "RAM_ESP_ONLY=1 removes the virtio ESP disk arguments"
+    },
+    {
+      "name": "no_synchronous_exception",
+      "status": "PASS",
+      "evidence": "no DXE exception"
+    },
+    {
+      "name": "no_assert",
+      "status": "PASS",
+      "evidence": "no ASSERT"
+    },
+    {
+      "name": "qemu_dsc_overrides_esp_base",
+      "status": "PASS",
+      "evidence": "QEMU PCD points to the loader address"
+    },
+    {
+      "name": "runner_loads_fat_image",
+      "status": "PASS",
+      "evidence": "runner stages the same FAT image and can omit the virtio ESP"
+    },
+    {
+      "name": "driver_reads_pcd",
+      "status": "PASS",
+      "evidence": "driver uses the PCD, not a hardcoded QEMU address"
+    }
+  ],
+  "log": {
+    "path": "/tmp/opencode/hawaii-qemu-out/qemu-run-ram-esp3.log",
+    "sha256": "dd6d07bea7ba1e2d3068045516976e27ad7270ee75561f9a02aa0ed2897c7cbc"
+  }
+}

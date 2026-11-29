@@ -1,5 +1,9 @@
 [Components.common]
 
+  # RAM-disk ESP BlockIo producer. The base is a PCD so production and QEMU
+  # validation can stage the same FAT image at different addresses.
+  Silicon/Spreadtrum/ums9230/Drivers/HawaiiEspDxe/HawaiiEspDxe.inf
+
 # UMS512/T610 drivers copied as placeholders do not match UMS9230/T606 MMIO.
 # Keep them disabled until each one is ported and validated on hawaii.
 #   Silicon/Spreadtrum/ums9230/Drivers/SprdDisplayDxe/SprdDisplayDxe.inf

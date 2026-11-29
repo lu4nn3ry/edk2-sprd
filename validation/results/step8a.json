@@ -1,0 +1,77 @@
+{
+  "gate": "hawaii-esp-ramdisk-chain",
+  "passed": true,
+  "total": 14,
+  "checks": [
+    {
+      "name": "driver_in_fdf",
+      "status": "PASS",
+      "evidence": "FDF dispatches HawaiiEspDxe in both production and QEMU builds"
+    },
+    {
+      "name": "driver_in_dsc",
+      "status": "PASS",
+      "evidence": "DSC component list matches the FDF"
+    },
+    {
+      "name": "driver_publishes_blockio",
+      "status": "PASS",
+      "evidence": "HawaiiEspDxe installs BlockIo + DevicePath on one handle"
+    },
+    {
+      "name": "driver_uses_pcd_base",
+      "status": "PASS",
+      "evidence": "production base=0x82100000, QEMU base=0x86000000, size=0x00800000"
+    },
+    {
+      "name": "bootshim_flag_matches_esp_size",
+      "status": "PASS",
+      "evidence": "production hook passes the same size as the driver"
+    },
+    {
+      "name": "bootshim_copies_esp_before_fd",
+      "status": "PASS",
+      "evidence": "ESP is copied to 0x82100000 before the overlapping FD destination"
+    },
+    {
+      "name": "memory_map_reserves_esp",
+      "status": "PASS",
+      "evidence": "0x82100000 + 32 MiB is marked BsData in the stock hawaii map"
+    },
+    {
+      "name": "bootimg_geometry_unchanged",
+      "status": "PASS",
+      "evidence": "kernel/ramdisk padding and DTB offset still match stock hawaii"
+    },
+    {
+      "name": "esp_image_is_fixed_size_fat",
+      "status": "PASS",
+      "evidence": "size=0x800000 boot=0xeb sha256=9c8d3264fefb2a171a9961a065abad4a1adf49a67ccba420f94e1077b70dc985"
+    },
+    {
+      "name": "esp_contains_marker",
+      "status": "PASS",
+      "evidence": "marker 'HAWAII-ESP-BLOCKIO-OK' present in the FAT image"
+    },
+    {
+      "name": "boot_img_appends_esp_after_fd",
+      "status": "PASS",
+      "evidence": "kernel 8388800 bytes at 0x800, ESP at boot.img 0x8008c0"
+    },
+    {
+      "name": "bootshim_esp_source_offset_matches",
+      "status": "PASS",
+      "evidence": "BootShim image size field 0x8000c0; ESP source at _Payload + UEFI_SIZE"
+    },
+    {
+      "name": "boot_img_keeps_stock_dtb_offset",
+      "status": "PASS",
+      "evidence": "boot.img 64 MiB, FDT magic at 0x2125840; sha256=95df70400904d08c954f127b0e964fd5f31fc2619a0545b246a4d61b2a5695ac"
+    },
+    {
+      "name": "production_build_compiles_esp_driver",
+      "status": "PASS",
+      "evidence": "build.sh transcript compiled and linked HawaiiEspDxe; sha256=e394d039c447ae5c432fe75b74cc2b35acb33c381aae01141dca4f0608dbfcfa"
+    }
+  ]
+}

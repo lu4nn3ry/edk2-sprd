@@ -182,6 +182,8 @@ def main() -> int:
     parser.add_argument("--outdir", type=Path, default=Path.cwd())
     parser.add_argument("--config", type=Path)
     parser.add_argument("--kernel", type=Path)
+    parser.add_argument("--esp", type=Path,
+                        help="RAM-disk ESP appended after the firmware in the kernel region")
     parser.add_argument("--dtb", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--key", type=Path)
@@ -200,7 +202,16 @@ def main() -> int:
 
     kernel = kernel_path.read_bytes()
     wrapped_dtb = dtb_path.read_bytes()
-    kernel_padded = pad_to(kernel, as_int(cfg["BOOTIMG_KERNEL_PADDED_SIZE"]), "kernel")
+    kernel_region = kernel
+    esp_info: dict[str, object] | None = None
+    if args.esp is not None:
+        esp_path = args.esp.resolve()
+        esp = esp_path.read_bytes()
+        kernel_region = kernel + esp
+        esp_info = {"path": str(esp_path), "bytes": len(esp),
+                    "sha256": sha256(esp)}
+    kernel_padded = pad_to(kernel_region, as_int(cfg["BOOTIMG_KERNEL_PADDED_SIZE"]),
+                           "kernel")
     ramdisk_padded = pad_to(b"", as_int(cfg["BOOTIMG_RAMDISK_PADDED_SIZE"]), "ramdisk")
 
     outdir.mkdir(parents=True, exist_ok=True)
@@ -262,6 +273,7 @@ def main() -> int:
                    "sha256": sha256(kernel)},
         "dtb": {"path": str(dtb_path), "bytes": len(wrapped_dtb),
                 "sha256": sha256(wrapped_dtb)},
+        "esp": esp_info,
         "unsigned": {"path": str(unsigned), **unsigned_result},
         "final": {"path": str(final), **final_result},
         **metadata,

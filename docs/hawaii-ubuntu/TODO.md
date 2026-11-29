@@ -72,9 +72,13 @@ a lista vive aqui e é atualizada a cada marco.
   `boot_b` intacto. Ver `validation/HARDWARE-CYCLE-20261129-193210.md`.
 - [x] **Gate 7 provado em hardware**: geração 1815 ficou vários minutos na
   Shell sem `cm4_watchdog_timeout`; `reset_mode: (2)-(normal)` no boot seguinte.
-- [ ] **Gate 8 — armazenamento**: a Shell não enumerou `blk0:`/`fs0:`. Provar
-  localmente a cadeia BlockIo→Partition→Fat→`BOOTAA64.EFI` (UFS real ou
-  RAM disk/ESP via BootShim) antes de qualquer quarto ciclo.
+- [x] **Gate 8a — RAM disk/ESP provado localmente**: ESP FAT32 de 8 MiB é
+  anexado ao `boot.img`, copiado pelo BootShim para `0x82100000` e publicado
+  como BlockIo por `HawaiiEspDxe`; no QEMU o mesmo ESP é carregado em
+  `0x86000000`, sem virtio-ESP, e a Shell abre `startup.nsh` dele
+  (`validation/results/step8a-ram-esp.json`, 12/12). Detalhes em
+  `STORAGE-GAP.md`. Nenhum flash; o gate 8 real (host UFS + persistência)
+  continua em aberto.
 - [x] **Rejeitar as trocas de GIC sugeridas por planos externos**
   (`0x12000000`, `0x14000000`): o DTB stock diz
   `/soc/interrupt-controller@10000000`; os outros valores vêm do UMS512 e não

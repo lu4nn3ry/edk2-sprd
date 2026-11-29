@@ -10,5 +10,7 @@ function platform_bootshim_flags(){
 	then
 		return 0
 	fi
-	echo "-DHAWAII_WDT_DISARM=1"
+	# HAWAII_ESP_SIZE must match the image built by tools/build_hawaii_hw_esp.py
+	# and the media advertised by HawaiiEspDxe.
+	echo "-DHAWAII_WDT_DISARM=1 -DHAWAII_ESP_COPY=1 -DHAWAII_ESP_SIZE=0x00800000"
 }

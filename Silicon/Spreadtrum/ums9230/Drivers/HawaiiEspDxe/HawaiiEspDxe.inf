@@ -1,0 +1,31 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = HawaiiEspDxe
+  FILE_GUID                      = 0B3D5F41-6D5C-4E2A-9E74-A1D5A28C6B10
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = HawaiiEspDxeEntryPoint
+
+[Sources]
+  HawaiiEspDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Silicon/Spreadtrum/ums9230/ums9230.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  MemoryAllocationLib
+  PcdLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiBlockIoProtocolGuid
+  gEfiDevicePathProtocolGuid
+
+[Pcd]
+  gums9230PkgTokenSpaceGuid.PcdHawaiiEspBase
