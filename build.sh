@@ -48,7 +48,7 @@ function _build(){
 	local DEVICE="${1}"
 	shift
 	source "${_EDK2}/edksetup.sh"
-	[ -d "${WORKSPACE}" ]||mkdir "${WORKSPACE}"
+	[ -d "${WORKSPACE}" ]||mkdir -p "${WORKSPACE}"
 	set -x
 	# BaseTools PCCTS predates GCC 15; use GCC 12 when available.
 	local BASETOOLS_PATH="${PATH}"
@@ -142,9 +142,11 @@ function _build(){
 	esac
 
 	echo "Building BootShim"
+	local BOOTSHIM_FLAGS
+	BOOTSHIM_FLAGS="$(_call_hook platform_bootshim_flags)"
 	pushd "${ROOTDIR}/tools/BootShim"
 	rm -f BootShim.bin BootShim.elf BootShim.Dualboot.bin BootShim.Dualboot.elf
-	make UEFI_BASE=${FD_BASE} UEFI_SIZE=${FD_SIZE}
+	make UEFI_BASE=${FD_BASE} UEFI_SIZE=${FD_SIZE} BOOTSHIM_FLAGS="${BOOTSHIM_FLAGS}"
 	popd
 
 	_call_hook platform_pre_build||return "$?"

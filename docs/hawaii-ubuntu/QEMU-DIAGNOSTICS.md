@@ -133,3 +133,15 @@ Gate 6 evidence: `validation/REGRESSION-20261129-180240.md` and
 `validation/results/step6.json`: ext4 root mount, `systemd[1]`,
 `Ubuntu 24.04.5 LTS hawaii ttyAMA0`, `hawaii login:` and the
 `HAWAII-UBUNTU-HANDOFF-OK` unit marker, with no panic or ASSERT.
+
+## 9. Watchdog disarm stays out of the QEMU build
+
+The hawaii BootShim now clears the AP watchdog at `0x644e0000` before copying
+the FD (`docs/hawaii-ubuntu/WATCHDOG.md`). The define is emitted only by the
+hawaii build hook when `QEMU_SEMIHOST=false`; `tools/check_hawaii_qemu.py
+--gate wdt` disassembles both variants and requires the sequence in the
+production one and its absence in the QEMU one. `virt` has no watchdog at that
+address, so compiling it into the validation payload would prove nothing.
+
+Gate 7 re-runs both `linux` (busybox) and `ubuntu` profiles after the change.
+The production DTB stock hash and `boot.img` geometry are unchanged.

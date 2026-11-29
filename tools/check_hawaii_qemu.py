@@ -10,6 +10,9 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -24,16 +27,44 @@ def digest(path):
     return h.hexdigest()
 
 
+def bootshim_disassembly(extra_flag=''):
+    """Compile BootShim.S locally and return its disassembly.
+
+    This is a local, read-only check of the two build variants. It never
+    writes to the device and uses the same cross toolchain as build.sh.
+    """
+    source = REPO / 'tools/BootShim/BootShim.S'
+    config = (REPO / 'configs/ums9230.conf').read_text()
+    base = re.search(r'^FD_BASE=(\S+)', config, re.MULTILINE).group(1)
+    size = re.search(r'^FD_SIZE=(\S+)', config, re.MULTILINE).group(1)
+    with tempfile.TemporaryDirectory(prefix='hawaii-wdt-', dir='/tmp/opencode') as tmp:
+        elf = Path(tmp) / 'BootShim.elf'
+        cmd = ['aarch64-linux-gnu-gcc', '-c', str(source), '-o', str(elf),
+               f'-DUEFI_BASE={base}', f'-DUEFI_SIZE={size}']
+        if extra_flag:
+            cmd.append(extra_flag)
+        compile_run = subprocess.run(cmd, capture_output=True, text=True)
+        if compile_run.returncode:
+            return '', compile_run.stderr
+        dis = subprocess.run(['aarch64-linux-gnu-objdump', '-d', str(elf)],
+                             capture_output=True, text=True)
+        return dis.stdout, dis.stderr
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--log', type=Path, default=DEFAULT_LOG)
+    ap.add_argument('--build-log', type=Path,
+                    help='production build.sh transcript; when given, gate wdt also '
+                         'checks that HAWAII_WDT_DISARM reached the BootShim compiler')
     ap.add_argument('--results', type=Path)
-    ap.add_argument('--gate', choices=('bds', 'full', 'shell', 'linux', 'ubuntu'), default='bds',
+    ap.add_argument('--gate', choices=('bds', 'full', 'shell', 'linux', 'ubuntu', 'wdt'), default='bds',
                     help='bds: SEC/PEI/DXE/BDS proof (default); '
                          'full: also require a clean SimpleInit/hand-off run; '
                          'shell: require a clean deterministic UEFI Shell boot; '
                          'linux: require a UEFI -> Linux initramfs/userspace handoff; '
-                         'ubuntu: require Ubuntu Base/systemd on a virtio-blk rootfs')
+                         'ubuntu: require Ubuntu Base/systemd on a virtio-blk rootfs; '
+                         'wdt: static proof of production-only watchdog disarm')
     args = ap.parse_args()
 
     text = args.log.read_text(errors='replace') if args.log.exists() else ''
@@ -112,6 +143,74 @@ def main():
               'serial getty reached the login prompt on ttyAMA0')
         check('ubuntu_handoff_marker', has(r'HAWAII-UBUNTU-HANDOFF-OK'),
               'systemd unit printed the Ubuntu handoff marker')
+    if args.gate == 'wdt':
+        asm = (REPO / 'tools/BootShim/BootShim.S').read_text()
+        makefile = (REPO / 'tools/BootShim/Makefile').read_text()
+        hook = (REPO / 'Platform/Motorola/ums9230/hawaii.sh.inc').read_text()
+        build = (REPO / 'build.sh').read_text()
+        device_cfg = (REPO / 'configs/devices/hawaii.conf').read_text()
+        check('wdt_disarm_conditional',
+              '#ifdef HAWAII_WDT_DISARM' in asm and '#endif' in asm,
+              'BootShim disarm block is compile-time conditional')
+        check('wdt_unlock_clear_lock',
+              all(token in asm for token in ('0xe551', '[x9, #0x20]', '[x9, #0x08]', 'dsb\tsy')),
+              'unlock WDT_LOCK, clear WDT_CTRL, lock, dsb sy')
+        check('wdt_base_hawaii', '0x644e' in asm and '0x17980000' not in asm,
+              'hawaii WDT base 0x644e0000, not stale UMS512 base')
+        check('wdt_hook_production_only',
+              '-DHAWAII_WDT_DISARM=1' in hook and 'QEMU_SEMIHOST' in hook and
+              'return 0' in hook,
+              'hawaii hook passes the define only outside QEMU_SEMIHOST')
+        hook_path = REPO / 'Platform/Motorola/ums9230/hawaii.sh.inc'
+        stray_hook = REPO / 'Platform/Motorola/ums9230/hawaii/hawaii.sh.inc'
+        check('wdt_hook_autoloaded',
+              hook_path.exists() and not stray_hook.exists() and
+              '_load_platform_hooks "Platform/${VENDOR_NAME}/${SOC_PLATFORM_L}/${DEVICE}.sh.inc"' in build,
+              'hook sits where build.sh sources it; no stray copy under hawaii/')
+        check('wdt_flags_wired',
+              'BOOTSHIM_FLAGS' in makefile and 'BOOTSHIM_FLAGS' in build and
+              'platform_bootshim_flags' in build,
+              'BootShim Makefile/build.sh forward device flags')
+        check('cross_toolchain_available',
+              shutil.which('aarch64-linux-gnu-gcc') is not None and
+              shutil.which('aarch64-linux-gnu-objdump') is not None,
+              'local cross toolchain for variant disassembly')
+        prod_dis, prod_err = bootshim_disassembly('-DHAWAII_WDT_DISARM=1')
+        qemu_dis, qemu_err = bootshim_disassembly('')
+        check('production_bootshim_has_wdt',
+              bool(prod_dis) and
+              re.search(r'644e|e551|58705', prod_dis, re.IGNORECASE) is not None and
+              re.search(r'dsb\s+sy', prod_dis) is not None,
+              'production BootShim disassembly contains WDT writes')
+        check('qemu_bootshim_has_no_wdt',
+              bool(qemu_dis) and
+              re.search(r'644e|e551|58705', qemu_dis, re.IGNORECASE) is None and
+              re.search(r'dsb\s+sy', qemu_dis) is None,
+              'QEMU BootShim disassembly has no WDT sequence')
+        if args.build_log:
+            build_log = args.build_log.read_text(errors='replace')
+            check('wdt_flag_reached_compiler',
+                  'BOOTSHIM_FLAGS=-DHAWAII_WDT_DISARM=1' in build_log and
+                  re.search(r'gcc .*BootShim\.S.*-DHAWAII_WDT_DISARM=1', build_log) is not None,
+                  'production build transcript passed the define to make and gcc')
+            built_elf = REPO / 'tools/BootShim/BootShim.elf'
+            built_dis = ''
+            if built_elf.exists():
+                built_dis = subprocess.run(['aarch64-linux-gnu-objdump', '-d', str(built_elf)],
+                                           capture_output=True, text=True).stdout
+            check('built_bootshim_has_wdt',
+                  re.search(r'644e|e551|58705', built_dis, re.IGNORECASE) is not None and
+                  re.search(r'dsb\s+sy', built_dis) is not None,
+                  'on-disk production BootShim.elf contains the disarm')
+        check('stock_dtb_unchanged',
+              digest(REPO / 'Platform/Motorola/ums9230/hawaii/hawaii-stock-dtb.img') ==
+              '3db8098fbe2b609c9f663d3fbfc7bcf2cadd146fd21f6c47da9364c7f1437fd8',
+              'stock hawaii DTB hash preserved')
+        check('bootimg_geometry_unchanged',
+              all(token in device_cfg for token in
+                  ('BOOTIMG_KERNEL_OFFSET=0x00008000', 'BOOTIMG_RAMDISK_OFFSET=0x05400000',
+                   'BOOTIMG_DTB_FILE_OFFSET=0x2125800', 'BOOTIMG_PARTITION_SIZE=67108864')),
+              'production boot.img offsets/partition size preserved')
     if args.gate == 'bds':
         checks.append({'name': 'post_bds_exception_observed',
                        'status': 'INFO',

@@ -34,6 +34,18 @@ _StackSize:
 	.long 0
 
 _Start:
+#ifdef HAWAII_WDT_DISARM
+	/* cboot leaves the AP watchdog clock enabled (androidboot.wdten=e551).
+	 * Disable it before copying the FD: unlock WDT_LOCK, clear WDT_CTRL and
+	 * lock again. Do not touch AON gates; their T606 bits are unvalidated.
+	 * x1 (payload pointer) and x2/x3 (copy scratch) stay untouched. */
+	movz	x9, #0x644e, lsl #16
+	movz	x10, #0xe551
+	str	w10, [x9, #0x20]
+	str	wzr, [x9, #0x08]
+	str	wzr, [x9, #0x20]
+	dsb	sy
+#endif
 	mov		x4, x1
 	ldr		x5, _StackBase
 	cmp		x4, x5

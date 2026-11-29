@@ -72,6 +72,8 @@ A chave não é a de produção; o bootloader desbloqueado tolera a mudança com
 ## O que este artefato ainda não prova
 
 Esta validação é apenas estática. Ela **não** prova que SEC/PEI/DXE/BDS executam
-no aparelho, nem que o watchdog foi desarmado, nem que o framebuffer funciona.
-Nenhum flash foi feito. O próximo marco é a prova de execução do UEFI antes de
-qualquer ciclo em `boot_a`.
+no aparelho, nem que o framebuffer funciona. O desarme do watchdog agora está
+no BootShim de produção, mas sua eficácia real só fecha com
+`reset_mode: (2)-(normal)` em ciclo controlado (gate 7,
+`docs/hawaii-ubuntu/WATCHDOG.md`). Nenhum flash foi feito; gates 1–6 provaram
+SEC→BDS→kernel→Ubuntu em QEMU antes de qualquer ciclo em `boot_a`.

@@ -24,7 +24,7 @@ a lista vive aqui e é atualizada a cada marco.
 ## Próximo
 
 - [x] **Provar UEFI em execução até BDS**: SEC → PEI → DXE → BDS provado em QEMU via semihosting; gate 1 em `35bfd95` e `validation/REGRESSION-20261129-164011.md`. Falta handoff estável do boot application para o kernel.
-- [ ] **Disarm do watchdog** `0x644e0000` antes do handoff.
+- [x] **Disarm do watchdog** `0x644e0000` antes do handoff: sequência no BootShim de produção, compile-time guardado e provada estaticamente no gate 7; a prova real em hardware (`reset_mode: (2)-(normal)`) segue pendente.
 - [x] **Boot application estável**: GUI do SimpleInit sobrevive ao `free(NULL)` (gate 2, `a5bc353`) e o build QEMU agora boota `UEFI Shell` de forma determinística (gate 4, `776aad9`).
 - [x] **Kernel Linux UMS9230**: build local do `ums9230-mainline` com config hawaii; gate 3 em `ae6c234` e `validation/REGRESSION-20261129-164902.md`.
 - [x] **DTS da board** `ums9230-moto-hawaii.dts` derivado do DTB stock; compilado junto com o kernel no gate 3.
