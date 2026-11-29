@@ -1,0 +1,31 @@
+## @file
+# QEMU-only validation variant of the hawaii firmware.
+#
+# It is identical to hawaii.dsc except that DebugLib/SerialPortLib are routed
+# through ARM semihosting so SEC/PEI/DXE/BDS messages are visible under
+# `qemu-system-aarch64 -semihosting-config enable=on,target=native`.
+# This DSC is never used to produce a flashable boot.img.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  DEFINE QEMU_SEMIHOST           = 1
+
+!include Platform/Motorola/ums9230/hawaii/hawaii.dsc
+
+[LibraryClasses.common]
+  SemihostLib|ArmPkg/Library/SemihostLib/SemihostLib.inf
+  PlatformMemoryMapLib|Silicon/Spreadtrum/ums9230/Library/PlatformMemoryMapLibQemu/PlatformMemoryMapLibQemu.inf
+
+[PcdsFixedAtBuild.common]
+  # 28.7 MiB FVMAIN is decompressed into the DXE heap; stock 16 MiB is too small.
+  gSprdTokenSpaceGuid.PcdUefiMemPoolSize|0x04000000
+  # QEMU virt places the GIC here; hawaii's 0x10000000 is not mapped in this
+  # validation build. Keep the board values untouched in hawaii.dsc/ums9230.dsc.
+  gArmTokenSpaceGuid.PcdGicDistributorBase|0x08000000
+  gArmTokenSpaceGuid.PcdGicRedistributorsBase|0x080A0000
+  gArmTokenSpaceGuid.PcdGicInterruptInterfaceBase|0x08010000
+  # Keep the saved DTB pointer outside the QEMU DXE heap; 0x82000000 is
+  # overwritten by the heap before KernelFdtDxe consumes it.
+  gSimpleInitTokenSpaceGuid.PcdDeviceTreeStore|0x807C0000

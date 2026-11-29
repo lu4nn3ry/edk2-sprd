@@ -58,8 +58,12 @@ VOID AddHob(PARM_MEMORY_REGION_DESCRIPTOR_EX Desc)
   BuildResourceDescriptorHob(
       Desc->ResourceType, Desc->ResourceAttribute, Desc->Address, Desc->Length);
 
-  if (Desc->ResourceType == EFI_RESOURCE_SYSTEM_MEMORY ||
-      Desc->MemoryType == EfiRuntimeServicesData)
+  // EfiConventionalMemory must remain free in the GCD. Publishing an
+  // allocation HOB for it makes FindLargestFreeRegion() return zero and the
+  // DXE core fails with "Length >= MinimalMemorySizeNeeded".
+  if (Desc->MemoryType != EfiConventionalMemory &&
+      (Desc->ResourceType == EFI_RESOURCE_SYSTEM_MEMORY ||
+       Desc->MemoryType == EfiRuntimeServicesData))
   {
     BuildMemoryAllocationHob(Desc->Address, Desc->Length, Desc->MemoryType);
   }

@@ -146,12 +146,19 @@ function _build(){
                else
                   RAM=""
                 fi
+	local DSC_FILE="${PLATFORM_NAME}.dsc"
+	local SEMIHOST_D=""
+	if "${QEMU_SEMIHOST}"
+	then
+		DSC_FILE="${PLATFORM_NAME}-qemu.dsc"
+		SEMIHOST_D="-D QEMU_SEMIHOST=1"
+	fi
 	build \
 		-s \
 		-n 0 \
 		-a AARCH64 \
 		-t "${TOOLCHAIN}" \
-		-p "${ROOTDIR}/Platform/${VENDOR_NAME}/${SOC_PLATFORM_L}/${PLATFORM_NAME}/${PLATFORM_NAME}.dsc" \
+		-p "${ROOTDIR}/Platform/${VENDOR_NAME}/${SOC_PLATFORM_L}/${PLATFORM_NAME}/${DSC_FILE}" \
 		-b "${_MODE}" \
 		-D FIRMWARE_VER="${GITCOMMIT}" \
 		-D USE_UART="${USE_UART}" \
@@ -159,7 +166,7 @@ function _build(){
 		-D NO_EXCEPTION_DISPLAY="${NO_EXCEPTION_DISPLAY}" \
 		-D FD_BASE="${FD_BASE}" -D FD_SIZE="${FD_SIZE}" \
 		-D ENABLE_LINUX_UTILS="${ENABLE_LINUX_UTILS}" \
-                                ${RAM} \
+                                ${RAM} ${SEMIHOST_D} \
 		||return "$?"
 	_call_hook platform_build_kernel||return "$?"
 	if "${PACK_BOOTIMG}"
@@ -208,7 +215,8 @@ export GEN_ROOTFS=true
 export GEN_INSTALLER_ZIP=false
 export FASTBOOT=false
 export PACK_BOOTIMG=false
-OPTS="$(getopt -o t:d:hfabczACDO:r:u -l toolchain:,device:,help,fixclang,all,boot,chinese,acpi,skip-rootfs-gen,no-exception-disp,installer-zip,uart,clean,distclean,outputdir:,release: -n 'build.sh' -- "$@")"||exit 1
+export QEMU_SEMIHOST=false
+OPTS="$(getopt -o t:d:hfabczACDO:r:u -l toolchain:,device:,help,fixclang,all,boot,chinese,acpi,skip-rootfs-gen,no-exception-disp,installer-zip,uart,clean,distclean,outputdir:,release:,qemu-semihost -n 'build.sh' -- "$@")"||exit 1
 eval set -- "${OPTS}"
 while true
 do	case "${1}" in
@@ -225,6 +233,7 @@ do	case "${1}" in
 		-r|--release) MODE="${2}";shift 2;;
 		-t|--toolchain) TOOLCHAIN="${2}";shift 2;;
 		-u|--uart) USE_UART=1;shift;;
+		--qemu-semihost) QEMU_SEMIHOST=true;shift;;
 		-f|--fixclang) FIX_CLANG=1;shift;;
 		-z|--installer-zip) GEN_INSTALLER_ZIP=true;ENABLE_LINUX_UTILS=1;shift;;
 		-h|--help) _help 0;shift;;

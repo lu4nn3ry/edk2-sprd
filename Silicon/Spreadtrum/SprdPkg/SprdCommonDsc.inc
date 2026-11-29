@@ -11,6 +11,11 @@
 #
 ##
 
+# Optional QEMU-only semihosting console/debug. Production builds leave this at 0.
+!ifndef QEMU_SEMIHOST
+  DEFINE QEMU_SEMIHOST = 0
+!endif
+
 [BuildOptions.common]
   # FIXME: use less -Wno- flags
   # Clang -Os error bypass
@@ -178,7 +183,11 @@
   DefaultExceptionHandlerLib|ArmPkg/Library/DefaultExceptionHandlerLib/DefaultExceptionHandlerLib.inf
   DebugAgentLib|MdeModulePkg/Library/DebugAgentLibNull/DebugAgentLibNull.inf
   DevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
+!if $(QEMU_SEMIHOST) == 1
+  DebugLib|Platform/Motorola/ums9230/hawaii/Library/SemiHostingDebugLib/SemiHostingDebugLib.inf
+!else
   DebugLib|MdePkg/Library/BaseDebugLibSerialPort/BaseDebugLibSerialPort.inf
+!endif
   DebugPrintErrorLevelLib|MdePkg/Library/BaseDebugPrintErrorLevelLib/BaseDebugPrintErrorLevelLib.inf
   DxeServicesLib|MdePkg/Library/DxeServicesLib/DxeServicesLib.inf
   DxeServicesTableLib|MdePkg/Library/DxeServicesTableLib/DxeServicesTableLib.inf
@@ -261,10 +270,14 @@
   UefiDevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
   UefiScsiLib|MdePkg/Library/UefiScsiLib/UefiScsiLib.inf
   
+!if $(QEMU_SEMIHOST) == 1
+  SerialPortLib|Platform/Motorola/ums9230/hawaii/Library/SemiHostingSerialPortLib/SemiHostingSerialPortLib.inf
+!else
 !if $(USE_UART) == 1
   SerialPortLib|Silicon/Spreadtrum/SprdPkg/Library/SprdUartSerialPortLib/SprdUartSerialPortLib.inf
 !else
   SerialPortLib|Silicon/Spreadtrum/SprdPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.inf
+!endif
 !endif
 
 !if "$(AB_SLOTS_SUPPORT)" == "TRUE"
@@ -356,10 +369,14 @@
   # PrePI
   Silicon/Spreadtrum/SprdPkg/PrePi/PrePi.inf {
     <LibraryClasses>
+    !if $(QEMU_SEMIHOST) == 1
+      SerialPortLib|Platform/Motorola/ums9230/hawaii/Library/SemiHostingSerialPortLib/SemiHostingSerialPortLib.inf
+    !else
     !if $(USE_UART) == 1
       SerialPortLib|Silicon/Spreadtrum/SprdPkg/Library/SprdUartSerialPortLib/SprdUartSerialPortLib.inf
     !else
       SerialPortLib|Silicon/Spreadtrum/SprdPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.inf
+    !endif
     !endif
   }
 
@@ -381,6 +398,9 @@
   # Processor Core Services
   ArmPkg/Drivers/CpuDxe/CpuDxe.inf {
     <LibraryClasses>
+    !if $(QEMU_SEMIHOST) == 1
+      SerialPortLib|Platform/Motorola/ums9230/hawaii/Library/SemiHostingSerialPortLib/SemiHostingSerialPortLib.inf
+    !else
     !if $(USE_UART) == 1
       SerialPortLib|Silicon/Spreadtrum/SprdPkg/Library/SprdUartSerialPortLib/SprdUartSerialPortLib.inf
     !else
@@ -388,6 +408,7 @@
       SerialPortLib|Common/edk2/MdePkg/Library/BaseSerialPortLibNull/BaseSerialPortLibNull.inf
     !else
       SerialPortLib|Silicon/Spreadtrum/SprdPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.inf
+    !endif
     !endif
     !endif
   }

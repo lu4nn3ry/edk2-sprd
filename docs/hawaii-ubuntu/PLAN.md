@@ -62,8 +62,8 @@ Painel real (confirmado por `dmesg`): `lcd_nt36525c_boe_mipi_fhd`, 720x1600, 4 l
 - [x] BootShim hawaii-safe integrado ao `build.sh`.
 - [x] Build do firmware sem flash; emitir `uefi-hawaii-kernel`.
 - [x] `boot.img` v2 com DTB stock e AVB `add_hash_footer`, gerado pelo build.
-- [ ] DTS mainline + painel NT36525C + config Ubuntu.
-- [ ] Prova em QEMU/serial antes de qualquer ciclo no aparelho.
+- [ ] DTS mainline + painel NT36525C + config Ubuntu. Fragmento de config (`configs/hawaii-kernel.config`) e DTS mínimo (`configs/hawaii-board.dts`) criados; build local de validação em andamento.
+- [ ] Prova em QEMU/serial antes de qualquer ciclo no aparelho. SEC/PEI/DXE Core já aparecem no log semihosting; falta BDS/Shell e estabilização do GIC no QEMU.
 - [ ] Ciclo único controlado em `boot_a`, restaurando slot `_b`.
 
 ## Referências locais

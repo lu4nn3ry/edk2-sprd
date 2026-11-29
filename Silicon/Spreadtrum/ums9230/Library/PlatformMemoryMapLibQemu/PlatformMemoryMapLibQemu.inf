@@ -1,0 +1,31 @@
+## @file
+# QEMU-only memory map for the hawaii firmware validation build.
+#
+# QEMU `virt` reports 4 GiB of RAM from 0x40000000, puts GIC at 0x08000000 and
+# PL011 at 0x09000000. The production hawaii map is kept in PlatformMemoryMapLib.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PlatformMemoryMapLibQemu
+  FILE_GUID                      = 6F5A2E13-2C7B-4A9D-8E31-2D64B0F1A7C5
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = PlatformMemoryMapLib
+
+[Sources]
+  PlatformMemoryMapLibQemu.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  Silicon/Spreadtrum/SprdPkg/SprdPkg.dec
+
+[LibraryClasses]
+  BaseLib
+
+[Pcd]
+  gSprdTokenSpaceGuid.PcdLowRamSupport

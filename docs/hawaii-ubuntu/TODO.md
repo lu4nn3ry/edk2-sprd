@@ -23,10 +23,10 @@ a lista vive aqui e é atualizada a cada marco.
 
 ## Próximo
 
-- [ ] **Provar UEFI em execução**: SEC → PEI → DXE → BDS/Shell/SimpleInit, em QEMU ou ciclo controlado sem gravar `boot_b`.
+- [ ] **Provar UEFI em execução**: SEC → PEI → DXE → BDS/Shell/SimpleInit, em QEMU ou ciclo controlado sem gravar `boot_b`. Já provado localmente: banner, MMU, PEI, descompressão do FV e carregamento do DXE Core via semihosting; falta BDS/Shell.
 - [ ] **Disarm do watchdog** `0x644e0000` antes do handoff.
-- [ ] **Kernel Linux UMS9230**: build do `ums9230-mainline` com config hawaii.
-- [ ] **DTS da board** `ums9230-moto-hawaii.dts` derivado do DTB stock.
+- [ ] **Kernel Linux UMS9230**: build do `ums9230-mainline` com config hawaii. Fragmento criado em `configs/hawaii-kernel.config`; build de validação em andamento.
+- [ ] **DTS da board** `ums9230-moto-hawaii.dts` derivado do DTB stock. Arquivo criado em `configs/hawaii-board.dts`; build de validação em andamento.
 - [ ] **Painel** `lcd_nt36525c_boe_mipi_fhd` 720x1600, 4 lanes, bitclock `0xce0e0`.
 - [ ] **Initramfs + Ubuntu Base** com systemd/apt (SimpleInit é só temporário).
 - [ ] **Drivers**: UFS/SDHCI, framebuffer/DPU/DSI, touch, PMIC/bateria, Wi-Fi.

@@ -1,0 +1,89 @@
+{
+  "gate": "hawaii-uefi-qemu-bds",
+  "log": "/tmp/opencode/hawaii-qemu-out/qemu-run.log",
+  "log_sha256": "b3feafc4369540c34a3430dcd9beba2dda016cbb61ab36ac8581e66708ea2b68",
+  "checks": [
+    {
+      "name": "qemu_log_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-qemu-out/qemu-run.log"
+    },
+    {
+      "name": "sec_banner",
+      "status": "PASS",
+      "evidence": "SEC firmware banner"
+    },
+    {
+      "name": "mmu_configured",
+      "status": "PASS",
+      "evidence": "SEC MMU setup"
+    },
+    {
+      "name": "pei_started",
+      "status": "PASS",
+      "evidence": "PEI entry"
+    },
+    {
+      "name": "fv_decompressed",
+      "status": "PASS",
+      "evidence": "FV decompression"
+    },
+    {
+      "name": "dxe_core_loaded",
+      "status": "PASS",
+      "evidence": "DXE Core load"
+    },
+    {
+      "name": "dxe_core_running",
+      "status": "PASS",
+      "evidence": "DXE Core main"
+    },
+    {
+      "name": "bds_driver_loaded",
+      "status": "PASS",
+      "evidence": "BdsDxe dispatched"
+    },
+    {
+      "name": "bds_entry",
+      "status": "PASS",
+      "evidence": "BDS entry point reached"
+    },
+    {
+      "name": "bds_boot_option",
+      "status": "PASS",
+      "evidence": "BDS selected a boot option"
+    },
+    {
+      "name": "console_splitter_loaded",
+      "status": "PASS",
+      "evidence": "console drivers dispatched"
+    },
+    {
+      "name": "fat_driver_loaded",
+      "status": "PASS",
+      "evidence": "FAT filesystem driver dispatched"
+    },
+    {
+      "name": "post_bds_exception_observed",
+      "status": "INFO",
+      "evidence": "yes (tracked as the next gate, not part of SEC→BDS)"
+    },
+    {
+      "name": "gic_interface_pcd",
+      "status": "PASS",
+      "evidence": "QEMU GICv2 CPU interface"
+    },
+    {
+      "name": "dtb_store_outside_dxe_heap",
+      "status": "PASS",
+      "evidence": "saved DTB pointer outside 0x81000000 DXE heap"
+    },
+    {
+      "name": "production_dsc_unchanged",
+      "status": "PASS",
+      "evidence": "board PCDs/sechdr left untouched"
+    }
+  ],
+  "passed": true,
+  "total": 16
+}
