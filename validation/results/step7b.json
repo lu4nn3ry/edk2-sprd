@@ -1,0 +1,87 @@
+{
+  "gate": "hawaii-uefi-dxe-heap-fix",
+  "production_pool": {
+    "base": "0x94400000",
+    "size": "0x4000000"
+  },
+  "fvmain_size": "0x1b657c0",
+  "checks": [
+    {
+      "name": "production_pool_size_64mib",
+      "status": "PASS",
+      "evidence": "base=0x94400000 size=0x4000000"
+    },
+    {
+      "name": "qemu_pool_kept_original_base",
+      "status": "PASS",
+      "evidence": "QEMU validation map still describes 0x81000000"
+    },
+    {
+      "name": "production_map_heap_matches_pcd",
+      "status": "PASS",
+      "evidence": "[('DXE Heap', 2487222272, 67108864)]"
+    },
+    {
+      "name": "stock_pool_window_released",
+      "status": "PASS",
+      "evidence": "0x81000000-0x81FCFFFF no longer claimed as DXE Heap"
+    },
+    {
+      "name": "qemu_map_unchanged",
+      "status": "PASS",
+      "evidence": "PlatformMemoryMapLibQemu keeps the old base"
+    },
+    {
+      "name": "heap_does_not_overlap_map",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "name": "heap_inside_system_memory",
+      "status": "PASS",
+      "evidence": "0x94400000-0x98400000 inside 0x80000000-0xffffffff"
+    },
+    {
+      "name": "heap_outside_stock_carveouts",
+      "status": "PASS",
+      "evidence": "stock FDT reserved-memory blocks, e.g. audio-mem@0x94100000 ends at 0x94400000"
+    },
+    {
+      "name": "fvmain_size_reported",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-prod-out/workspace/Build/hawaii/DEBUG_CLANG38/FV/FVMAIN.Fv.txt"
+    },
+    {
+      "name": "fvmain_fits_new_pool",
+      "status": "PASS",
+      "evidence": "FVMAIN=0x1b657c0, pool=0x4000000"
+    },
+    {
+      "name": "fvmain_report_matches_binary",
+      "status": "PASS",
+      "evidence": "28727232 bytes"
+    },
+    {
+      "name": "built_pcd_values_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-prod-out/workspace/Build/hawaii/DEBUG_CLANG38/AARCH64/Silicon/Spreadtrum/SprdPkg/PrePi/PrePi/DEBUG/AutoGen.h"
+    },
+    {
+      "name": "no_semihosting_in_production",
+      "status": "PASS",
+      "evidence": "hawaii.dsc must not include the QEMU-only configuration"
+    },
+    {
+      "name": "stock_dtb_unchanged",
+      "status": "PASS",
+      "evidence": "stock hawaii DTB hash preserved"
+    },
+    {
+      "name": "bootimg_geometry_unchanged",
+      "status": "PASS",
+      "evidence": "production boot.img offsets/partition size preserved"
+    }
+  ],
+  "passed": true,
+  "total": 15
+}

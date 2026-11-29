@@ -38,6 +38,9 @@
 
 [PcdsFixedAtBuild.common]
   # 28.7 MiB FVMAIN is decompressed into the DXE heap; stock 16 MiB is too small.
+  # Production moves the pool to 0x94400000; this validation build keeps the
+  # original base because PlatformMemoryMapLibQemu describes the heap there.
+  gSprdTokenSpaceGuid.PcdUefiMemPoolBase|0x81000000
   gSprdTokenSpaceGuid.PcdUefiMemPoolSize|0x04000000
   # QEMU virt places the GIC here; hawaii's 0x10000000 is not mapped in this
   # validation build. Keep the board values untouched in hawaii.dsc/ums9230.dsc.

@@ -40,7 +40,11 @@ static ARM_MEMORY_REGION_DESCRIPTOR_EX gDeviceMemoryDescriptorEx[] = {
     {"SEC Heap",          0x80680000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
     {"MMU PageTables",    0x80780000, 0x00040000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
     {"UEFI FD",           0x80800000, 0x00800000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
-    {"DXE Heap",          0x81000000, 0x00FD0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+    /* Free RAM 2: the stock 15.8 MiB DXE pool lived here and covered the
+     * cboot DTB at 0x81F00000.  Production now puts the DXE heap at
+     * 0x94400000 (see hawaii.dsc), leaving this window for the DTB,
+     * variable store, reboot escrow, saved FDT pointer and initrd. */
+    {"Free RAM 2",        0x81000000, 0x00FD0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
     {"Variable Store",    0x81FD0000, 0x00020000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
     {"Reboot Escrow",     0x81FF0000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
     {"FDT",               0x82000000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
@@ -49,7 +53,8 @@ static ARM_MEMORY_REGION_DESCRIPTOR_EX gDeviceMemoryDescriptorEx[] = {
     {"WCN reserved (FW)", 0x87000000, 0x001A0000, NoHob,  MEM_RES, 0,          Conv,   UNCACHEABLE},
     {"AudioDSP reserved", 0x89000000, 0x00600000, NoHob,  MEM_RES, 0,          Conv,   UNCACHEABLE},
     {"Audio reserved",    0x94100000, 0x00300000, NoHob,  MEM_RES, 0,          Conv,   UNCACHEABLE},
-    {"Main RAM 2",        0x94400000, 0x05A00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+    {"DXE Heap",          0x94400000, 0x04000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+    {"Main RAM 2",        0x98400000, 0x01A00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
     {"FrameBuffer",       0x9E000000, 0x00AB0000, AddMem, MEM_RES, WRITE_COMBINEABLE, Reserv, WRITE_THROUGH_XN},
     {"Main RAM 3",        0x9EAB0000, 0x01550000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
     {"DDR BIST",          0xA0000000, 0x00001000, NoHob,  MEM_RES, 0,          Conv,   UNCACHEABLE},

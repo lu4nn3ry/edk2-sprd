@@ -20,6 +20,14 @@ a lista vive aqui e é atualizada a cada marco.
 - [x] DTB stock com wrapper Unisoc preservado em `0x2125800`.
 - [x] `tools/pack_hawaii_bootimg.py`: boot.img v2 + AVB `add_hash_footer`.
 - [x] Validação estática da geometria, DTB, magic ARM64 e metadados AVB.
+- [x] Fix do heap DXE de produção: FVMAIN DEBUG tem 28.7 MiB e o pool stock era
+  15.8 MiB; movido para `0x94400000` com 64 MiB. Evidência em
+  `validation/REGRESSION-<timestamp>-dxe-heap.md` (14/14 checks).
+- [x] Primeiro ciclo único em `boot_a`: gravado e selecionado com `set_active a`,
+  mas o firmware parou em DXE com `ASSERT_EFI_ERROR (Out of Resources)`.
+  Recuperado via BROM/FDL escrevendo **apenas** `misc` → `_b`;
+  `boot_b` intacto e `boot_completed=1`. Ver
+  `validation/HARDWARE-CYCLE-20261129-182747.md`.
 
 ## Próximo
 
@@ -30,10 +38,24 @@ a lista vive aqui e é atualizada a cada marco.
 - [x] **DTS da board** `ums9230-moto-hawaii.dts` derivado do DTB stock; compilado junto com o kernel no gate 3.
 - [ ] **Painel** `lcd_nt36525c_boe_mipi_fhd` 720x1600, 4 lanes, bitclock `0xce0e0`.
 - [x] **Ubuntu Base + systemd CLI**: rootfs ext4 em GPT com `PARTUUID`, getty serial e marker userspace provados em QEMU no gate 6; SimpleInit é só temporário.
-- [ ] **Drivers**: UFS/SDHCI, framebuffer/DPU/DSI, touch, PMIC/bateria, Wi-Fi.
-- [ ] **Definir persistência**: rootfs em initramfs, partição UFS existente ou outro esquema.
+- [ ] **Gate 8 — host de armazenamento**: não existe DXE UFS/eMMC habilitado no
+  firmware de produção (`ums9230.fdf` só tem USB mass-storage + DiskIo/Partition/FAT;
+  `SprdEmmcDxe` está desligado e usa MMIO de UMS512). O UFS real é
+  `0x20200000` + `0x20400000` + `0x64560000`, compat `sprd,ufshc` no DTB stock
+  (mainline usa `sprd,ums9230-ufs`). Contrato local:DXE deve publicar
+  `gEfiBlockIoProtocolGuid` por LUN (ou `gEdkiiUfsHostControllerProtocolGuid`),
+  com as três janelas/IRQ `0x93`/syscons, e a cadeia
+  DiskIo→Partition→Fat→Shell→Image deve ser provada em QEMU. Ver
+  `STORAGE-GAP.md`. Nada de flash neste gate.
+- [ ] **Drivers**: framebuffer/DPU/DSI, touch, PMIC/bateria, Wi-Fi.
+- [ ] **Definir persistência**: rootfs em initramfs, partição UFS existente ou
+  outro esquema; `userdata` é F2FS no fstab stock e não há dump local de
+  `userdata`/`super` para fixar PARTUUID.
 - [x] **Validar kernel/rootfs sem flash**: ESP QEMU-only com `Image` + DTB + initramfs; UEFI Shell → EFI stub → kernel → `/init` provado em QEMU no gate 5. Nenhum boot_a tocado.
-- [ ] **Ciclo único em `boot_a`** com `fastboot set_active a`, hash antes/depois e restauração para `_b`.
+- [ ] **Segundo ciclo único em `boot_a`** com a imagem pós-fix do heap,
+  `fastboot set_active a`, hash antes/depois, captura do log mesmo na falha e
+  restauração para `_b`. Só após aprovação explícita; o gate de hardware
+  (`reset_mode: (2)-(normal)`) continua em aberto.
 - [ ] **Commit/push** deste base port no fork `lu4nn3ry/edk2-sprd`.
 - [ ] Fechar o plano com Ubuntu Base CLI e, só depois, desktop/touch.
 
