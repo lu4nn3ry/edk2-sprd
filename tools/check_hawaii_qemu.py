@@ -61,6 +61,9 @@ def main():
     if args.gate == 'full':
         check('no_synchronous_exception', not has(r'Synchronous Exception'), 'exception scan')
         check('no_assert', not has(r'^ASSERT '), 'ASSERT scan')
+        check('simpleinit_started', has(r'Initialize SimpleInit GUI\.\.\.'), 'GUI entry')
+        check('simpleinit_gui_driver', has(r'gui: driver init done'), 'GUI driver initialized')
+        check('simpleinit_splash', has(r'splash: logo draw successful'), 'splash drawn')
         check('simpleinit_stable', has(r'SimpleInitMain\.efi') and not has(r'SimpleInitMain\.dll'),
               'SimpleInit GUI completed without fault')
     else:

@@ -67,6 +67,15 @@ function _build(){
 	then
 		(cd "${_EDK2}" && git apply "${PATCH}")||exit "$?"
 	fi
+	# SimpleInit's free(NULL) computes CPOOL_HEAD from a NULL pointer before
+	# checking it, which faults as soon as the GUI frees an absent resource.
+	# Apply the same idempotent build-time patch pattern used for BaseTools.
+	local SI_DIR="${ROOTDIR}/GPLDrivers/Library/SimpleInit"
+	local SI_PATCH="${ROOTDIR}/patches/simpleinit-free-null.patch"
+	if [ -f "${SI_PATCH}" ] && ! (cd "${SI_DIR}" && git apply --reverse --check "${SI_PATCH}" >/dev/null 2>&1)
+	then
+		(cd "${SI_DIR}" && git apply "${SI_PATCH}")||exit "$?"
+	fi
 	PATH="${BASETOOLS_PATH}" make -C "${_EDK2}/BaseTools"||exit "$?"
 
 	SPLIT_DSDT=false

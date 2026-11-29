@@ -1,0 +1,21 @@
+diff --git a/libs/compatible/malloc.c b/libs/compatible/malloc.c
+index f550e40..6c8a02c 100644
+--- a/libs/compatible/malloc.c
++++ b/libs/compatible/malloc.c
+@@ -167,11 +167,12 @@ free(void *Ptr)
+ {
+ 	CPOOL_HEAD   *Head;
+ 
+-	Head = BASE_CR(Ptr, CPOOL_HEAD, Data);
+-	assert(Head != NULL);
+-	DEBUG((DEBUG_POOL, "free(%p): Head: %p\n", Ptr, Head));
+-
++	/* CPOOL_HEAD sits before Ptr, so compute it only after the NULL check;
++	 * free(NULL) is required to be a no-op but BASE_CR(NULL, ...) faults. */
+ 	if(Ptr != NULL) {
++		Head = BASE_CR(Ptr, CPOOL_HEAD, Data);
++		assert(Head != NULL);
++		DEBUG((DEBUG_POOL, "free(%p): Head: %p\n", Ptr, Head));
+ 		if (Head->Signature == CPOOL_HEAD_SIGNATURE) {
+ 			(void) RemoveEntryList((LIST_ENTRY *)Head);   // Remove this node from the malloc pool
+ 			(void) gBS->FreePool (Head);                  // Now free the associated memory

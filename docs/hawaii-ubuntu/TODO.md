@@ -23,8 +23,9 @@ a lista vive aqui e é atualizada a cada marco.
 
 ## Próximo
 
-- [ ] **Provar UEFI em execução**: SEC → PEI → DXE → BDS/Shell/SimpleInit, em QEMU ou ciclo controlado sem gravar `boot_b`. Já provado localmente: banner, MMU, PEI, descompressão do FV e carregamento do DXE Core via semihosting; falta BDS/Shell.
+- [x] **Provar UEFI em execução até BDS**: SEC → PEI → DXE → BDS provado em QEMU via semihosting; gate 1 em `35bfd95` e `validation/REGRESSION-20261129-164011.md`. Falta handoff estável do boot application para o kernel.
 - [ ] **Disarm do watchdog** `0x644e0000` antes do handoff.
+- [ ] **Boot application estável**: SimpleInit GUI falha em `free(NULL)`; patch build-time `patches/simpleinit-free-null.patch` aplicado e sendo validado. Alternativa: boot option `UEFI Shell`.
 - [ ] **Kernel Linux UMS9230**: build do `ums9230-mainline` com config hawaii. Fragmento criado em `configs/hawaii-kernel.config`; build de validação em andamento.
 - [ ] **DTS da board** `ums9230-moto-hawaii.dts` derivado do DTB stock. Arquivo criado em `configs/hawaii-board.dts`; build de validação em andamento.
 - [ ] **Painel** `lcd_nt36525c_boe_mipi_fhd` 720x1600, 4 lanes, bitclock `0xce0e0`.

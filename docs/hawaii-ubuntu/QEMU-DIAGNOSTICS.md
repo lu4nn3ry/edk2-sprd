@@ -33,7 +33,25 @@ QEMU-only fix:
   `PlatformMemoryMapLibQemu.c`;
 - set `PcdDeviceTreeStore = 0x807C0000` in `hawaii-qemu.dsc`.
 
-## 3. Logging and checks
+## 3. SimpleInit `free(NULL)`
+
+BDS reaches `[Bds]Booting Simple Init` and loads `SimpleInitMain.efi`; the GUI
+then faults at `SimpleInitMain.dll+0x000B86A8` with `FAR 0xFFFFFFFFFFFFFFF0`.
+Disassembly shows:
+
+```asm
+b86a4: bl DebugPrint
+b86a8: ldur w3, [x19, #-16]   ; x19 == 0
+```
+
+The call is `free(NULL)` inside `libs/compatible/malloc.c`: `CPOOL_HEAD` was
+computed with `BASE_CR(Ptr, ...)` **before** the `Ptr != NULL` guard, so a
+no-op `free(NULL)` instead dereferences `NULL - 32`. The build now applies
+`patches/simpleinit-free-null.patch` idempotently (same pattern as the
+BaseTools GCC 15 patch). This is a genuine C bug in the vendored SimpleInit,
+not a hawaii-specific workaround.
+
+## 4. Logging and checks
 
 `tools/run_hawaii_qemu.sh` rebuilds the semihosting variant and captures
 `/tmp/opencode/hawaii-qemu-out/qemu-run.log`.
