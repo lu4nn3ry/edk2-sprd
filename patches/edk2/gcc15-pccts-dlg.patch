@@ -1,0 +1,27 @@
+diff --git a/BaseTools/Source/C/VfrCompile/Pccts/dlg/main.c b/BaseTools/Source/C/VfrCompile/Pccts/dlg/main.c
+index 35bd827f..c4c66639 100644
+--- a/BaseTools/Source/C/VfrCompile/Pccts/dlg/main.c
++++ b/BaseTools/Source/C/VfrCompile/Pccts/dlg/main.c
+@@ -108,11 +108,8 @@ void p_warn_ambig()	{ warn_ambig = TRUE; }
+ void p_cpp()		{ gen_cpp = TRUE; }
+ #endif
+ 
+-#ifdef __cplusplus
+-typedef void (*WildFunc)(...);
+-#else
+-typedef void (*WildFunc)();
+-#endif
++/* GCC 15 rejects the old unprototyped function pointer used by PCCTS. */
++typedef void (*WildFunc)(char *, char *);
+ 
+ typedef struct {
+ 			char *option;
+@@ -165,7 +162,7 @@ Opt *options;
+ 					argc--;
+ 				}
+ 				else
+-					(*p->process)( *argv );
++					(*p->process)( *argv, NULL );
+ 				break;
+ 			}
+ 			p++;

@@ -12,8 +12,8 @@ _StackBase:
 	.quad UEFI_BASE
 
 _StackSize:
-	/* Image Size */
-	.quad UEFI_SIZE
+	/* Image Size: the payload plus this fake kernel header */
+	.quad UEFI_SIZE + (_Payload - _Head)
 
 	/* Flags */
 	.quad 0
@@ -38,7 +38,7 @@ _Start:
 	ldr		x5, _StackBase
 	cmp		x4, x5
 	beq		_Entry
-	ldr		x6,  _StackSize
+	ldr		x6,  _CopyLength
 
 _CopyLoop:
 	ldp		x2, x3, [x4], #16
@@ -53,6 +53,10 @@ _Entry:
 _Dead:
 	/* We should never get here */
 	b		_Dead
+
+_CopyLength:
+	/* Only the firmware is copied; the header stays where cboot loaded it. */
+	.quad UEFI_SIZE
 
 .text
 .align 4

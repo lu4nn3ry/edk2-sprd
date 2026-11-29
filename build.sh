@@ -50,7 +50,24 @@ function _build(){
 	source "${_EDK2}/edksetup.sh"
 	[ -d "${WORKSPACE}" ]||mkdir "${WORKSPACE}"
 	set -x
-	make -C "${_EDK2}/BaseTools"||exit "$?"
+	# BaseTools PCCTS predates GCC 15; use GCC 12 when available.
+	local BASETOOLS_PATH="${PATH}"
+	if command -v gcc-12 >/dev/null 2>&1 && command -v g++-12 >/dev/null 2>&1
+	then
+		local GCC12_DIR
+		GCC12_DIR="$(mktemp -d)"
+		ln -sf "$(command -v gcc-12)" "${GCC12_DIR}/gcc"
+		ln -sf "$(command -v gcc-12)" "${GCC12_DIR}/cc"
+		ln -sf "$(command -v g++-12)" "${GCC12_DIR}/g++"
+		ln -sf "$(command -v g++-12)" "${GCC12_DIR}/c++"
+		BASETOOLS_PATH="${GCC12_DIR}:${PATH}"
+	fi
+	local PATCH="${ROOTDIR}/patches/edk2/gcc15-pccts-dlg.patch"
+	if [ -f "${PATCH}" ] && ! (cd "${_EDK2}" && git apply --reverse --check "${PATCH}" >/dev/null 2>&1)
+	then
+		(cd "${_EDK2}" && git apply "${PATCH}")||exit "$?"
+	fi
+	PATH="${BASETOOLS_PATH}" make -C "${_EDK2}/BaseTools"||exit "$?"
 
 	SPLIT_DSDT=false
 	EXT=""
@@ -145,7 +162,10 @@ function _build(){
                                 ${RAM} \
 		||return "$?"
 	_call_hook platform_build_kernel||return "$?"
-#	_call_hook platform_build_bootimg||return "$?"
+	if "${PACK_BOOTIMG}"
+	then
+		_call_hook platform_build_bootimg||return "$?"
+	fi
 	echo "Build done: ${OUTDIR}/uefi-${DEVICE}-kernel"
 
 	if "${GEN_INSTALLER_ZIP}"
@@ -187,6 +207,7 @@ export GEN_ACPI=false
 export GEN_ROOTFS=true
 export GEN_INSTALLER_ZIP=false
 export FASTBOOT=false
+export PACK_BOOTIMG=false
 OPTS="$(getopt -o t:d:hfabczACDO:r:u -l toolchain:,device:,help,fixclang,all,boot,chinese,acpi,skip-rootfs-gen,no-exception-disp,installer-zip,uart,clean,distclean,outputdir:,release: -n 'build.sh' -- "$@")"||exit 1
 eval set -- "${OPTS}"
 while true

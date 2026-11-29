@@ -6,11 +6,13 @@ function platform_build_kernel(){
 		||return "$?"
 
 	cp "${WORKSPACE}/Build/${DEVICE}/${_MODE}_${TOOLCHAIN}/FV/${SOC_PLATFORM}_UEFI.fd-bootshim" "${WORKSPACE}/uefi-${DEVICE}-kernel"
+	cp "${WORKSPACE}/uefi-${DEVICE}-kernel" "${OUTDIR}/uefi-${DEVICE}-kernel"
 
 	gzip -c \
 		< "${WORKSPACE}/Build/${DEVICE}/${_MODE}_${TOOLCHAIN}/FV/${SOC_PLATFORM}_UEFI.fd-bootshim" \
 		> "${WORKSPACE}/uefi-${DEVICE}-kernel.gz" \
 		||return "$?"
+	cp "${WORKSPACE}/uefi-${DEVICE}-kernel.gz" "${OUTDIR}/uefi-${DEVICE}-kernel.gz"
 }
 
 function platform_build_bootimg(){

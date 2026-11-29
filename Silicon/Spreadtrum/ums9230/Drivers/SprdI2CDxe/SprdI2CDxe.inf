@@ -1,0 +1,40 @@
+# SprdI2CDxe.inf
+#
+#  Copyright (c) 2026, hxzbaka. All rights reserved.<BR>
+#
+#  SPDX-License-Identifier: GPL-2.0-only
+#
+
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = SprdI2CDxe
+  FILE_GUID                      = E91E3E0D-2E25-40E9-93C4-D11FE73C5D6A
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = SprdI2CDxeEntryPoint
+
+[Sources]
+  SprdI2CDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  Silicon/Spreadtrum/ums9230/ums9230.dec
+  Silicon/Spreadtrum/SprdPkg/SprdPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiI2cMasterProtocolGuid
+  gSprdAonI2cProtocolGuid
+  gSprdI2cBusProtocolGuid
+
+[Depex]
+  TRUE

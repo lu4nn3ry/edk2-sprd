@@ -1,0 +1,47 @@
+# SprdUsbInitDxe.inf
+#
+#  Copyright (c) 2026, hxzbaka. All rights reserved.<BR>
+#
+#  SPDX-License-Identifier: GPL-2.0-only
+#
+
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = SprdUsbInitDxe
+  FILE_GUID                      = 7F951A74-D77F-42A8-B0D4-211B3D98D102
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = SprdUsbInitDxeEntryPoint
+
+[Sources]
+  SprdUsbInitDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  Silicon/Spreadtrum/ums9230/ums9230.dec
+  Silicon/Spreadtrum/SprdPkg/SprdPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  TimerLib
+  PcdLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gSprdAonI2cProtocolGuid
+  gSprdUsbInitProtocolGuid
+
+[Guids]
+  gEfiEventExitBootServicesGuid
+
+[Pcd]
+  gSprdTokenSpaceGuid.PcdSprdUsbOtgEnable
+  gSprdTokenSpaceGuid.PcdSprdKdNetDebug
+
+[Depex]
+  gSprdAonI2cProtocolGuid
