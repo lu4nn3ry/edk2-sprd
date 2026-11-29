@@ -15,9 +15,11 @@ a recuperação usa o slot `_b` e o backup em
 - Imagem assinada da **primeira tentativa**: `boot-hawaii-avb.img`, SHA-256
   `726a55a7f831a62f7d9032fcfd991ab634cb0971ff4a575586eb6106a70ce090` —
   reprovada: heap DXE de 15.8 MiB não comporta o FVMAIN de 28.7 MiB.
-- Imagem atual (após o fix do heap, ainda não usada em hardware):
+- Imagem do segundo ciclo (após o fix do heap, já usada em hardware):
   SHA-256 `e6b1a34f9157aec69185f676e67a275cb9f07939f1b5da8b28a83632cd0d3533`.
-  Confirmar o hash no host imediatamente antes de qualquer novo ciclo.
+  O heap novo funcionou, mas falta corrigir o driver DXE que aborta; ver
+  `validation/HARDWARE-CYCLE-20261129-185732.md`. Confirmar o hash de qualquer
+  imagem futura no host imediatamente antes de um novo ciclo.
 - Artefatos QEMU (`qemu-virt.dtb`, ESP virtio) são validation-only e **não**
   entram na imagem de produção. O DTB stock permanece em `0x2125800`.
 

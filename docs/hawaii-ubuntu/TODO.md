@@ -52,10 +52,15 @@ a lista vive aqui e é atualizada a cada marco.
   outro esquema; `userdata` é F2FS no fstab stock e não há dump local de
   `userdata`/`super` para fixar PARTUUID.
 - [x] **Validar kernel/rootfs sem flash**: ESP QEMU-only com `Image` + DTB + initramfs; UEFI Shell → EFI stub → kernel → `/init` provado em QEMU no gate 5. Nenhum boot_a tocado.
-- [ ] **Segundo ciclo único em `boot_a`** com a imagem pós-fix do heap,
-  `fastboot set_active a`, hash antes/depois, captura do log mesmo na falha e
-  restauração para `_b`. Só após aprovação explícita; o gate de hardware
-  (`reset_mode: (2)-(normal)`) continua em aberto.
+- [x] **Segundo ciclo único em `boot_a`** com a imagem pós-fix do heap,
+  `fastboot set_active a`, hash antes/depois e restauração para `_b`. O
+  `Out of Resources` desapareceu (`DxeCore` em `0x94C80000`, dentro do heap
+  novo), mas um driver DXE agora gera Synchronous Exception; recuperado em
+  `_b` com `boot_b` intacto. Ver
+  `validation/HARDWARE-CYCLE-20261129-185732.md`.
+- [ ] **Identificar o driver DXE do abort** a partir do log cru (`ESR`/`FAR`/
+  `ELR`, GUID real), corrigir localmente e só então pedir um terceiro ciclo.
+  O gate de hardware (`reset_mode: (2)-(normal)`) continua em aberto.
 - [ ] **Commit/push** deste base port no fork `lu4nn3ry/edk2-sprd`.
 - [ ] Fechar o plano com Ubuntu Base CLI e, só depois, desktop/touch.
 
