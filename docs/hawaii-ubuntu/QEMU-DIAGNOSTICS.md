@@ -108,3 +108,28 @@ Gate 5 evidence: `validation/REGRESSION-20261129-173345.md` and
 and initramfs load, `Linux version`, userspace marker, no panic). The use of a
 QEMU `virt` DTB is strictly validation-only; the production hawaii DTB and
 boot-image geometry are unchanged.
+
+## 8. Ubuntu Base rootfs on a virtio disk
+
+`tools/build_hawaii_ubuntu_rootfs.sh` extracts the pinned Ubuntu Base 24.04.5
+arm64 tarball plus pinned `systemd` debs into an ext4 partition in a 1 GiB GPT
+image (`PARTUUID=b7a9c1de-...`). The kernel selects it with `root=PARTUUID=...`
+because QEMU discovers the rootfs before the ESP (`vda`), reversing the order
+in which the disks are passed on the command line.
+
+Four issues were needed to reach a login prompt:
+
+- `mkfs.ext4 -E offset=1MiB` sized the filesystem to the end of the image and
+  overran the GPT partition; the block count is now passed explicitly.
+- `systemd-sysv` creates `/sbin/init -> ../lib/systemd/systemd`, but Ubuntu
+  Base keeps `/lib` real and the binary is in `/usr/lib/systemd/systemd`.
+- The binary's ELF interpreter `/lib/ld-linux-aarch64.so.1` is absent from the
+  base tarball; a symlink to the multiarch loader is now created.
+- Ubuntu Base has no `udev`, so `serial-getty@ttyAMA0.service` waits for a
+  `dev-ttyAMA0.device` that is never synthesised. A device-independent
+  `hawaii-serial-getty.service` starts `agetty` directly on `/dev/ttyAMA0`.
+
+Gate 6 evidence: `validation/REGRESSION-20261129-180240.md` and
+`validation/results/step6.json`: ext4 root mount, `systemd[1]`,
+`Ubuntu 24.04.5 LTS hawaii ttyAMA0`, `hawaii login:` and the
+`HAWAII-UBUNTU-HANDOFF-OK` unit marker, with no panic or ASSERT.

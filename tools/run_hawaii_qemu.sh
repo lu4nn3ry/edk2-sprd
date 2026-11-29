@@ -13,22 +13,37 @@ QEMU=${QEMU:-qemu-system-aarch64}
 MACHINE=${MACHINE:-virt,gic-version=2}
 CPU=${CPU:-cortex-a55}
 MEM=${MEM:-4G}
+PROFILE=${PROFILE:-busybox}
 # Optional QEMU-only FAT ESP. Built by tools/build_hawaii_qemu_esp.sh.
-ESP=${ESP:-"$OUT/qemu-esp.img"}
+case "$PROFILE" in
+  busybox) ESP=${ESP:-"$OUT/qemu-esp.img"} ;;
+  ubuntu)  ESP=${ESP:-"$OUT/qemu-esp-ubuntu.img"} ;;
+  *) echo "unknown profile: $PROFILE" >&2; exit 1 ;;
+esac
+ROOTFS=${ROOTFS:-"$OUT/ubuntu-rootfs.img"}
+LOG=${LOG:-"$OUT/qemu-run.log"}
 
 mkdir -p "$OUT"
 "$REPO/build.sh" --device hawaii --release DEBUG --qemu-semihost --outputdir "$OUT"
 
-# The ESP is validation-only; build it on first use so the handoff gate is
-# reproducible from a clean output directory.
+# The ESP and Ubuntu rootfs are validation-only; build them on first use so
+# the handoff gates are reproducible from a clean output directory.
 if [ ! -f "$ESP" ]; then
-  OUT="$OUT" "$REPO/tools/build_hawaii_qemu_esp.sh"
+  PROFILE="$PROFILE" OUT="$OUT" "$REPO/tools/build_hawaii_qemu_esp.sh"
+fi
+if [ "$PROFILE" = ubuntu ] && [ ! -f "$ROOTFS" ]; then
+  OUT="$OUT" "$REPO/tools/build_hawaii_ubuntu_rootfs.sh"
 fi
 
 DISK_ARGS=()
 if [ -f "$ESP" ]; then
-  DISK_ARGS=(-drive "if=none,id=hawaiiesp,file=$ESP" \
+  DISK_ARGS=(-drive "if=none,id=hawaiiesp,format=raw,file=$ESP" \
              -device virtio-blk-device,drive=hawaiiesp)
+fi
+if [ "$PROFILE" = ubuntu ] && [ -f "$ROOTFS" ]; then
+  # Second virtio-mmio slot; root is selected by PARTUUID, not by this order.
+  DISK_ARGS+=(-drive "if=none,id=hawaiirootfs,format=raw,file=$ROOTFS" \
+              -device virtio-blk-device,drive=hawaiirootfs)
 fi
 
 timeout "$TIMEOUT"s "$QEMU" \
@@ -36,9 +51,6 @@ timeout "$TIMEOUT"s "$QEMU" \
   -kernel "$OUT/uefi-hawaii-kernel" \
   -semihosting-config enable=on,target=native \
   "${DISK_ARGS[@]}" \
-  > "$OUT/qemu-run.log" 2>&1 || true
+  > "$LOG" 2>&1 || true
 
-echo "log: $OUT/qemu-run.log"
-echo "lines: $(wc -l < "$OUT/qemu-run.log")"
-grep -nE 'Unisoc Woa|Configure MMU|PlatformPeim|DecompressFirstFv|LoadDxeCore|Bds|BDS|Shell|SimpleInit|Synchronous Exception|ASSERT' \
-  "$OUT/qemu-run.log" | tail -80 || true
+echo "log: $LOG"

@@ -29,7 +29,7 @@ a lista vive aqui e é atualizada a cada marco.
 - [x] **Kernel Linux UMS9230**: build local do `ums9230-mainline` com config hawaii; gate 3 em `ae6c234` e `validation/REGRESSION-20261129-164902.md`.
 - [x] **DTS da board** `ums9230-moto-hawaii.dts` derivado do DTB stock; compilado junto com o kernel no gate 3.
 - [ ] **Painel** `lcd_nt36525c_boe_mipi_fhd` 720x1600, 4 lanes, bitclock `0xce0e0`.
-- [ ] **Initramfs + Ubuntu Base** com systemd/apt (SimpleInit é só temporário).
+- [x] **Ubuntu Base + systemd CLI**: rootfs ext4 em GPT com `PARTUUID`, getty serial e marker userspace provados em QEMU no gate 6; SimpleInit é só temporário.
 - [ ] **Drivers**: UFS/SDHCI, framebuffer/DPU/DSI, touch, PMIC/bateria, Wi-Fi.
 - [ ] **Definir persistência**: rootfs em initramfs, partição UFS existente ou outro esquema.
 - [x] **Validar kernel/rootfs sem flash**: ESP QEMU-only com `Image` + DTB + initramfs; UEFI Shell → EFI stub → kernel → `/init` provado em QEMU no gate 5. Nenhum boot_a tocado.

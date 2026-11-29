@@ -28,11 +28,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--log', type=Path, default=DEFAULT_LOG)
     ap.add_argument('--results', type=Path)
-    ap.add_argument('--gate', choices=('bds', 'full', 'shell', 'linux'), default='bds',
+    ap.add_argument('--gate', choices=('bds', 'full', 'shell', 'linux', 'ubuntu'), default='bds',
                     help='bds: SEC/PEI/DXE/BDS proof (default); '
                          'full: also require a clean SimpleInit/hand-off run; '
                          'shell: require a clean deterministic UEFI Shell boot; '
-                         'linux: require a full UEFI -> Linux kernel/userspace handoff')
+                         'linux: require a UEFI -> Linux initramfs/userspace handoff; '
+                         'ubuntu: require Ubuntu Base/systemd on a virtio-blk rootfs')
     args = ap.parse_args()
 
     text = args.log.read_text(errors='replace') if args.log.exists() else ''
@@ -68,7 +69,7 @@ def main():
         check('simpleinit_splash', has(r'splash: logo draw successful'), 'splash drawn')
         check('simpleinit_stable', has(r'SimpleInitMain\.efi') and not has(r'SimpleInitMain\.dll'),
               'SimpleInit GUI completed without fault')
-    elif args.gate in ('shell', 'linux'):
+    elif args.gate in ('shell', 'linux', 'ubuntu'):
         check('no_synchronous_exception', not has(r'Synchronous Exception'), 'exception scan')
         check('no_assert', not has(r'^ASSERT '), 'ASSERT scan')
         check('shell_boot_selected', has(r'^\[Bds\]Booting UEFI Shell'), 'BDS selected Shell')
@@ -82,22 +83,35 @@ def main():
         check('platform_bm_guard', 'defined(QEMU_SEMIHOST) && QEMU_SEMIHOST' in platform_bm and
               'LOAD_OPTION_CATEGORY_APP' in platform_bm,
               'QEMU-only demotion of Simple Init in PlatformBm.c')
-    if args.gate == 'linux':
+    if args.gate in ('linux', 'ubuntu'):
         check('virtio_transport_installed', has(r'QemuVirtioMmioDxe: slot'),
               'QEMU-only virtio-mmio DXE found a device')
         check('virtio_blk_dispatched', has(r'Loading driver at .* VirtioBlkDxe\.efi'),
               'virtio-blk block I/O driver dispatched')
-        check('dtb_and_initrd_loaded',
-              has(r"FSOpen: Open 'qemu-virt\.dtb' Success") and
-              has(r"FSOpen: Open 'initrd\.cpio\.gz' Success"),
-              'EFI stub loaded the DTB and initramfs from the ESP')
         check('kernel_started', has(r'Linux version'), 'Linux kernel console reached')
-        check('userspace_marker', has(r'HAWAII-QEMU-HANDOFF-OK userspace'),
-              'initramfs /init printed the handoff marker')
         check('no_kernel_panic', not has(r'Kernel panic'), 'userspace did not panic')
         qemu_fdf = (REPO / 'Platform/Motorola/ums9230/hawaii/hawaii-qemu.fdf.inc').read_text()
         check('qemu_only_drivers', 'QemuVirtioMmioDxe.inf' in qemu_fdf and 'VirtioBlk.inf' in qemu_fdf,
               'storage drivers only in QEMU FV include')
+    if args.gate == 'linux':
+        check('dtb_and_initrd_loaded',
+              has(r"FSOpen: Open 'qemu-virt\.dtb' Success") and
+              has(r"FSOpen: Open 'initrd\.cpio\.gz' Success"),
+              'EFI stub loaded the DTB and initramfs from the ESP')
+        check('userspace_marker', has(r'HAWAII-QEMU-HANDOFF-OK userspace'),
+              'initramfs /init printed the handoff marker')
+    if args.gate == 'ubuntu':
+        check('rootfs_mounted', has(r'Mounted root \(ext4 filesystem\)'),
+              'kernel mounted the Ubuntu ext4 rootfs (not the FAT ESP)')
+        check('stable_root_device', has(r'root=PARTUUID='),
+              'root device selected by GPT PARTUUID, not discovery order')
+        check('systemd_started',
+              has(r'systemd\[1\]:') or has(r'Welcome to Ubuntu'),
+              'systemd became PID 1 on the Ubuntu rootfs')
+        check('serial_getty', has(r'ttyAMA0') and has(r'login:'),
+              'serial getty reached the login prompt on ttyAMA0')
+        check('ubuntu_handoff_marker', has(r'HAWAII-UBUNTU-HANDOFF-OK'),
+              'systemd unit printed the Ubuntu handoff marker')
     if args.gate == 'bds':
         checks.append({'name': 'post_bds_exception_observed',
                        'status': 'INFO',
