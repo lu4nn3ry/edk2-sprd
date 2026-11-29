@@ -1,0 +1,38 @@
+## @file
+# QEMU-only virtio-mmio transport discovery for hawaii UEFI validation.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = QemuVirtioMmioDxe
+  FILE_GUID                      = 6F6A4D2E-9C31-4A27-8F5B-1D4C0A2E7B93
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = QemuVirtioMmioDxeEntry
+
+[Sources]
+  QemuVirtioMmioDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  OvmfPkg/OvmfPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  IoLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  VirtioMmioDeviceLib
+
+[Guids]
+  gVirtioMmioTransportGuid
+
+[Protocols]
+  gEfiDevicePathProtocolGuid      ## PRODUCES
+  gVirtioDeviceProtocolGuid       ## PRODUCES

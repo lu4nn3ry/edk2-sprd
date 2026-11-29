@@ -16,6 +16,8 @@ static ARM_MEMORY_REGION_DESCRIPTOR_EX gQemuMemoryDescriptorEx[] = {
     {"GICC",              0x08010000, 0x00010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
     {"GICR",              0x080A0000, 0x00100000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
     {"PL011",             0x09000000, 0x00001000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
+    /* QEMU virt virtio-mmio transport slots (0x0a000000 + 32 * 0x200). */
+    {"VirtioMMIO",        0x0A000000, 0x00010000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
 
     /* DRAM visible to QEMU: 0x40000000 - 0x140000000 */
     {"Low RAM",           0x40000000, 0x40000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},

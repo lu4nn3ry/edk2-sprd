@@ -14,9 +14,20 @@
 
 !include Platform/Motorola/ums9230/hawaii/hawaii.dsc
 
+[Defines]
+  # Swap in the QEMU-only FV additions after hawaii.dsc has set the board
+  # default. This keeps the production FDF include and boot.img untouched.
+  DEVICE_DXE_FV_COMPONENTS = Platform/Motorola/ums9230/hawaii/hawaii-qemu.fdf.inc
+
 [LibraryClasses.common]
   SemihostLib|ArmPkg/Library/SemihostLib/SemihostLib.inf
   PlatformMemoryMapLib|Silicon/Spreadtrum/ums9230/Library/PlatformMemoryMapLibQemu/PlatformMemoryMapLibQemu.inf
+  VirtioLib|OvmfPkg/Library/VirtioLib/VirtioLib.inf
+  VirtioMmioDeviceLib|OvmfPkg/Library/VirtioMmioDeviceLib/VirtioMmioDeviceLib.inf
+
+[Components.common]
+  Silicon/Spreadtrum/ums9230/QemuVirtioMmioDxe/QemuVirtioMmioDxe.inf
+  OvmfPkg/VirtioBlkDxe/VirtioBlk.inf
 
 [BuildOptions.common]
   # `-D QEMU_SEMIHOST=1` is a DSC macro, not a C preprocessor define. Pass

@@ -1,8 +1,8 @@
 # QEMU-only diagnostics (hawaii UEFI)
 
 Read-only validation notes. None of these changes affect `hawaii.dsc` or the
-flashable `boot.img`; they live in `hawaii-qemu.dsc` and the QEMU-only memory
-map library.
+flashable `boot.img`; they live in `hawaii-qemu.dsc`, `hawaii-qemu.fdf.inc`,
+the QEMU-only memory map library and the QEMU-only virtio driver.
 
 ## 1. GIC CPU interface
 
@@ -51,7 +51,32 @@ no-op `free(NULL)` instead dereferences `NULL - 32`. The build now applies
 BaseTools GCC 15 patch). This is a genuine C bug in the vendored SimpleInit,
 not a hawaii-specific workaround.
 
-## 4. Logging and checks
+## 4. Deterministic Shell boot
+
+`-D QEMU_SEMIHOST=1` in the DSC is an EDK II macro, not a C preprocessor
+define. The first attempt to guard the Simple Init option in `PlatformBm.c`
+therefore had no effect and BDS kept booting `Boot0001: Simple Init`.
+`hawaii-qemu.dsc` now has a `[BuildOptions.common]` section that passes the
+same value to the compiler; the QEMU build registers Simple Init with
+`LOAD_OPTION_CATEGORY_APP` so BDS skips it and boots `Boot0004: UEFI Shell`.
+
+## 5. Storage for the kernel handoff
+
+The QEMU `virt` machine has no USB controller and the firmware carries the
+hawaii DTB (no virtio nodes), so the ordinary `VirtioFdtDxe` cannot discover
+devices. A QEMU-only `QemuVirtioMmioDxe` probes the 32 MMIO slots at
+`0x0A000000 + i*0x200` for the `virt` magic and calls
+`VirtioMmioInstallDevice()`; `OvmfPkg/VirtioBlkDxe` then produces Block I/O.
+Both are added only through `hawaii-qemu.fdf.inc`, referenced by
+`DEVICE_DXE_FV_COMPONENTS` in `hawaii-qemu.dsc`.
+
+`tools/build_hawaii_qemu_esp.sh` assembles a 128 MiB FAT32 ESP with the locally
+built `Image`, the hawaii DTB, a QEMU `virt` DTB, a static busybox initramfs and
+a `startup.nsh`. `tools/run_hawaii_qemu.sh` attaches it as the first
+virtio-blk device when the image exists. Nothing here is flashable or touches
+the device.
+
+## 6. Logging and checks
 
 `tools/run_hawaii_qemu.sh` rebuilds the semihosting variant and captures
 `/tmp/opencode/hawaii-qemu-out/qemu-run.log`.
@@ -60,3 +85,26 @@ into JSON suitable for `validation/results/stepN.json`.
 
 A gate is only complete when the log shows the BDS stage with no
 `Synchronous Exception` and no `ASSERT`.
+
+## 7. Linux EFI stub handoff
+
+The first kernel load ended with `Error: Image ... start failed: Load Error`.
+GDB breakpoints in the PE/COFF entry showed the stub reaching
+`efi_boot_kernel()` → `allocate_new_fdt_and_exit_boot()` and returning
+`EFI_LOAD_ERROR` while constructing the new FDT. The cause was the command
+line: `dtb=` and `initrd=` are opened by `handle_cmdline_files()` **relative
+to the volume of the loaded Image**, so `fs0:\qemu-virt.dtb` was read as a
+literal filename. `startup.nsh` now invokes bare `Image` (this Shell does not
+accept `fs0:\Image` as a command) with `dtb=\qemu-virt.dtb` and
+`initrd=\initrd.cpio.gz`.
+
+The validation `/init` originally printed its marker and exited, which caused
+`Kernel panic - not syncing: Attempted to kill init!`. It now remains PID 1
+with `exec /bin/busybox sleep 3600`, leaving the handoff log clean until the
+QEMU capture timeout.
+
+Gate 5 evidence: `validation/REGRESSION-20261129-173345.md` and
+`validation/results/step5.json` (29/29 PASS: virtio transport, block I/O, DTB
+and initramfs load, `Linux version`, userspace marker, no panic). The use of a
+QEMU `virt` DTB is strictly validation-only; the production hawaii DTB and
+boot-image geometry are unchanged.
