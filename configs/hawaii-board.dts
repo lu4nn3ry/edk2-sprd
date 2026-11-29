@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/*
+ * Motorola Moto E32 (hawaii) — Unisoc UMS9230 / Tiger T606, 4 GiB RAM.
+ *
+ * Minimal board file for the edk2-sprd + Ubuntu ARM64 bring-up. It is derived
+ * from ums9230-reeder-s19mps.dts and ums9230-itel-s681ln.dts, with the values
+ * that matter to hawaii taken from the stock boot.img DTB:
+ *   - sprd,sc-id = "ums9230 1000 1000"
+ *   - stdout-path = "serial1:115200n8"
+ *   - UFS, not eMMC, is the root device
+ *   - 720x1600 BOE NT36525C panel (no mainline driver yet), so the
+ *     bootloader's linear framebuffer is exposed through simpledrm
+ *   - secure-world regions sml-mem/tos-mem stay reserved
+ *
+ * Install as arch/arm64/boot/dts/sprd/ums9230-moto-hawaii.dts in the pinned
+ * ums9230-mainline kernel tree. This file is intentionally not a full
+ * downstream board dump: unproven peripherals stay disabled.
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include "ums9230.dtsi"
+#include "sc2730.dtsi"
+
+/ {
+	model = "Motorola Moto E32 (hawaii)";
+	compatible = "motorola,hawaii", "sprd,ums9230";
+	sprd,sc-id = "ums9230 1000 1000";
+
+	aliases {
+		serial0 = &uart0;
+		serial1 = &uart1;
+		i2c0 = &i2c0;
+		i2c1 = &i2c1;
+		i2c2 = &i2c2;
+		i2c3 = &i2c3;
+		i2c4 = &i2c4;
+		i2c5 = &i2c5;
+		i2c6 = &i2c6;
+		i2c7 = &aon_i2c0;
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x2 0x0>; /* 4 GiB */
+	};
+
+	chosen {
+		stdout-path = "serial1:115200n8";
+	};
+
+	/* LK leaves its splash/console framebuffer here. simpledrm claims it
+	 * through a memory-region, so fbcon can work before a panel driver. */
+	framebuffer@9e000000 {
+		compatible = "simple-framebuffer";
+		reg = <0x0 0x9e000000 0x0 0x1400000>;
+		width = <720>;
+		height = <1600>;
+		stride = <(720 * 4)>;
+		format = "a8r8g8b8";
+		status = "okay";
+	};
+
+	reserved-memory {
+		framebuffer_region: framebuffer-region@9e000000 {
+			reg = <0x0 0x9e000000 0x0 0x1400000>;
+			no-map;
+		};
+
+		ramoops@fff80000 {
+			compatible = "ramoops";
+			reg = <0x0 0xfff80000 0x0 0x40000>;
+			console-size = <0x8000>;
+			record-size = <0x8000>;
+			pmsg-size = <0x8000>;
+		};
+
+		/* Trusty/secure world owns these; Linux must never map them. */
+		sml-mem@b0000000 {
+			reg = <0x0 0xb0000000 0x0 0x40000>;
+			no-map;
+		};
+
+		tos-mem@b0040000 {
+			reg = <0x0 0xb0040000 0x0 0x20000>;
+			no-map;
+		};
+
+		linux,cma {
+			compatible = "shared-dma-pool";
+			size = <0x0 0x8000000>;
+			reusable;
+			linux,cma-default;
+		};
+	};
+};
+
+&cpufreq {
+	sprd,soc-version = /bits/ 64 <0x36303654>; /* T606 */
+	status = "okay";
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&uart1 {
+	status = "okay";
+};
+
+&ufs {
+	vcc-supply = <&vddemmccore>;
+	status = "okay";
+};

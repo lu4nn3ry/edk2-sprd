@@ -1,0 +1,138 @@
+{
+  "gate": "hawaii-kernel-local-build",
+  "out": "/tmp/opencode/hawaii-kernel-out",
+  "checks": [
+    {
+      "name": "image_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-kernel-out/Image"
+    },
+    {
+      "name": "image_linux_arm64_magic",
+      "status": "PASS",
+      "evidence": "4d5a40fa header=41524d64"
+    },
+    {
+      "name": "dtb_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-kernel-out/ums9230-moto-hawaii.dtb"
+    },
+    {
+      "name": "dtb_fdt_magic",
+      "status": "PASS",
+      "evidence": "d00dfeed"
+    },
+    {
+      "name": "dtb_model",
+      "status": "PASS",
+      "evidence": "Motorola Moto E32 (hawaii)"
+    },
+    {
+      "name": "dtb_stdout_path",
+      "status": "PASS",
+      "evidence": "serial1:115200n8"
+    },
+    {
+      "name": "dtb_ufs",
+      "status": "PASS",
+      "evidence": "sprd,ums9230-ufs"
+    },
+    {
+      "name": "dtb_framebuffer",
+      "status": "PASS",
+      "evidence": "simple-framebuffer"
+    },
+    {
+      "name": "dtb_secure_world",
+      "status": "PASS",
+      "evidence": "tos-mem@b0040000"
+    },
+    {
+      "name": "final_config_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-kernel-out/hawaii-kernel.final.config"
+    },
+    {
+      "name": "config_CONFIG_ARCH_SPRD",
+      "status": "PASS",
+      "evidence": "CONFIG_ARCH_SPRD=y"
+    },
+    {
+      "name": "config_CONFIG_SERIAL_SPRD",
+      "status": "PASS",
+      "evidence": "CONFIG_SERIAL_SPRD=y"
+    },
+    {
+      "name": "config_CONFIG_SERIAL_EARLYCON",
+      "status": "PASS",
+      "evidence": "CONFIG_SERIAL_EARLYCON=y"
+    },
+    {
+      "name": "config_CONFIG_SCSI_UFSHCD",
+      "status": "PASS",
+      "evidence": "CONFIG_SCSI_UFSHCD=y"
+    },
+    {
+      "name": "config_CONFIG_SCSI_UFSHCD_PLATFORM",
+      "status": "PASS",
+      "evidence": "CONFIG_SCSI_UFSHCD_PLATFORM=y"
+    },
+    {
+      "name": "config_CONFIG_SCSI_UFS_SPRD",
+      "status": "PASS",
+      "evidence": "CONFIG_SCSI_UFS_SPRD=y"
+    },
+    {
+      "name": "config_CONFIG_PINCTRL_SPRD_UMS9230",
+      "status": "PASS",
+      "evidence": "CONFIG_PINCTRL_SPRD_UMS9230=y"
+    },
+    {
+      "name": "config_CONFIG_SPRD_WATCHDOG",
+      "status": "PASS",
+      "evidence": "CONFIG_SPRD_WATCHDOG=y"
+    },
+    {
+      "name": "config_CONFIG_DRM_SIMPLEDRM",
+      "status": "PASS",
+      "evidence": "CONFIG_DRM_SIMPLEDRM=y"
+    },
+    {
+      "name": "config_CONFIG_FRAMEBUFFER_CONSOLE",
+      "status": "PASS",
+      "evidence": "CONFIG_FRAMEBUFFER_CONSOLE=y"
+    },
+    {
+      "name": "sha256sums_present",
+      "status": "PASS",
+      "evidence": "/tmp/opencode/hawaii-kernel-out/SHA256SUMS"
+    },
+    {
+      "name": "sha256_Image",
+      "status": "PASS",
+      "evidence": "2c5f629143acf30f934a92c8a9ad947c8d9d71974ac1646f5d5eaa458751d810"
+    },
+    {
+      "name": "sha256_ums9230-moto-hawaii.dtb",
+      "status": "PASS",
+      "evidence": "0de068bcdb52f3ef3c0b0aa69a83f6ab75b2aca1547293da4ffbba4c883717ec"
+    },
+    {
+      "name": "sha256_hawaii-kernel.final.config",
+      "status": "PASS",
+      "evidence": "008b3eb26007d9a939102684cfafd47fad25e78bcabf19f24e2d2a7c1ad409da"
+    },
+    {
+      "name": "kernel_commit_pinned",
+      "status": "PASS",
+      "evidence": "4a5b97b821b846f9a25a99a4fdcb3040fd910965"
+    },
+    {
+      "name": "kernel_tree_clean",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ],
+  "passed": true,
+  "total": 26
+}
