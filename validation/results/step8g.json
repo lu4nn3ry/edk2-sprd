@@ -1,0 +1,102 @@
+{
+  "gate": "ram-esp-bootimg-static",
+  "image": "/home/luan/unixnu/artifacts/cycles/20261130-ram-esp-diag2/production/boot-hawaii-avb.img",
+  "image_sha256": "0073c99102c32f2ae8e3eb253a0563061c4a7c3b53b674a117a9a1d887f596cb",
+  "checks": [
+    {
+      "name": "image_64mib",
+      "status": "PASS",
+      "evidence": "67108864"
+    },
+    {
+      "name": "boot_magic",
+      "status": "PASS",
+      "evidence": "b'ANDROID!'"
+    },
+    {
+      "name": "page_size_2048",
+      "status": "PASS",
+      "evidence": "2048"
+    },
+    {
+      "name": "kernel_region_size",
+      "status": "PASS",
+      "evidence": "25360384"
+    },
+    {
+      "name": "dtb_stock_location",
+      "status": "PASS",
+      "evidence": "offset=34756608 size=175466 magic=d7b7ab1e"
+    },
+    {
+      "name": "dtb_stock_sha256",
+      "status": "PASS",
+      "evidence": "3db8098fbe2b609c9f663d3fbfc7bcf2cadd146fd21f6c47da9364c7f1437fd8"
+    },
+    {
+      "name": "bootshim_arm64_magic",
+      "status": "PASS",
+      "evidence": "b'ARMd'"
+    },
+    {
+      "name": "wdt_int_clr_sequence",
+      "status": "PASS",
+      "evidence": "full unlock/CTRL/INT_CLR/lock/dsb sequence present"
+    },
+    {
+      "name": "esp_boot_sector_found",
+      "status": "PASS",
+      "evidence": "0x8008d0"
+    },
+    {
+      "name": "esp_carveout_16mib",
+      "status": "PASS",
+      "evidence": "16777216"
+    },
+    {
+      "name": "esp_fat16",
+      "status": "PASS",
+      "evidence": "b'FAT16   '"
+    },
+    {
+      "name": "esp_label",
+      "status": "PASS",
+      "evidence": "HAWAIIESP"
+    },
+    {
+      "name": "mdir_readable",
+      "status": "PASS",
+      "evidence": " Volume in drive : is HAWAIIESP  \n Volume Serial Number is 2026-1129\nDirectory for ::/\n\nHAWAII~1 TXT       154 2026-11-30   0:42  HAWAII-ESP.TXT\nIMAGE         13324800 2026-11-30   0:42  Image\nhawaii "
+    },
+    {
+      "name": "file_IMAGE_sha256",
+      "status": "PASS",
+      "evidence": "b5b90d337bcb97e8faecd29b878b23197385045bf1a983a0c50bb1ad469c7f89"
+    },
+    {
+      "name": "file_HAWAII~1.TXT_sha256",
+      "status": "PASS",
+      "evidence": "0f68a43393d0c02c0777b9aa94d5b8c7515c4d04c07d0145c55713d9885488ab"
+    },
+    {
+      "name": "file_HAWAII.DTB_sha256",
+      "status": "PASS",
+      "evidence": "0208a66734294f7d3457b11e978db3e229425f0eaac8574e9a84c1ee54d2139c"
+    },
+    {
+      "name": "startup_script",
+      "status": "PASS",
+      "evidence": "echo off\necho === STARTUP-NSH-ALIVE-4769 ===\ndir fs0:\\\nImage dtb=\\hawaii.dtb init=/sbin/init root=PARTUUID=b7a9c1de-4f2a-4a1b-9a55-6d0a7f2e8c31 rootwait console=ttyS1,115200 console=tty0 earlycon=uart8250,mmio32,0x200B0000,115200n8 loglevel=8 efi=debug clk_ignore_unused pd_ignore_unused systemd.show"
+    },
+    {
+      "name": "avb_footer",
+      "status": "PASS",
+      "evidence": "AVBf footer present"
+    }
+  ],
+  "summary": {
+    "pass": 18,
+    "fail": 0,
+    "gate": "PASS"
+  }
+}
