@@ -93,17 +93,23 @@ subir.
 ## 6. Kernel de diagnóstico em construção
 
 Patch: `/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/hawaii-fdtdiag-full.patch` (ktrace v7 +
-barras adicionais em `x=300`, slots 13–17):
+barras adicionais em `x=300`, slots 20–25 — os slots 1–13 da v7 ficam no lado
+direito e não colidem). Gerador reproduzível:
+`/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/regen_fdtdiag_patch.py`.
 
 | Cor | slot | significado |
 |---|---|---|
-| azul | 13 | `dt_phys == 0` |
-| magenta | 13 | `dt_phys` desalinhado (`% 8`) |
-| ciano | 13 | ponteiro utilizável |
-| amarelo | 14 | `dt_phys > 4 GiB` |
-| vermelho | 15 | `early_init_dt_scan()` rejeitou o FDT |
-| verde | 16 | `early_init_dt_scan()` aceitou o FDT |
-| branco | 17 | aceito, mas sem `machine name` |
+| azul (`0xff0000ff`) | 20 | `dt_phys == 0` |
+| magenta (`0xffff00ff`) | 20 | `dt_phys` desalinhado (`% 8`) |
+| ciano (`0xff00ffff`) | 20 | ponteiro utilizável |
+| amarelo (`0xffffff00`) | 21 | `dt_phys > 4 GiB` |
+| laranja (`0xff00a5ff`) | 22 | `fixmap_remap_fdt()` devolveu `NULL` com `dt_phys` válido |
+| vermelho (`0xffff0000`) | 23 | `early_init_dt_scan()` rejeitou o FDT |
+| verde (`0xff00ff00`) | 24 | `early_init_dt_scan()` aceitou o FDT |
+| branco (`0xffffffff`) | 25 | aceito, mas sem `machine name` |
+
+As cores são BGRA8888; a primeira revisão acidentalmente usou `0xff0000ff`
+(azul) para “vermelho”, corrigido antes de qualquer rebuild de produção.
 
 Config de diagnóstico acrescenta `earlycon=pl011,0x9000000 initcall_debug`
 apenas para o QEMU — **não entra na imagem de produção**.
