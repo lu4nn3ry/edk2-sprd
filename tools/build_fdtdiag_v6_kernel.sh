@@ -36,8 +36,8 @@ cleanup() {
 trap cleanup EXIT
 
 cd "$KERNEL_DIR"
-git apply "$ART/fdtdiag/hawaii-fdtdiag-full.patch"
-git apply "$ART/hawaii-libstub-v6-black.patch"
+git apply /home/luan/unixnu/edk2-sprd/validation/patches/hawaii-fdtdiag-full.patch
+git apply /home/luan/unixnu/edk2-sprd/validation/patches/hawaii-libstub-v6-black.patch
 make ARCH=arm64 CROSS_COMPILE="$CROSS" defconfig > "$OUT/config.log" 2>&1
 scripts/kconfig/merge_config.sh -m .config \
   /home/luan/unixnu/edk2-sprd/configs/hawaii-kernel.config \

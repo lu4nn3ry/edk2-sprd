@@ -1,0 +1,269 @@
+diff --git a/arch/arm64/kernel/setup.c b/arch/arm64/kernel/setup.c
+index 23c05dc7a..0d908f40d 100644
+--- a/arch/arm64/kernel/setup.c
++++ b/arch/arm64/kernel/setup.c
+@@ -34,6 +34,7 @@
+ #include <linux/mm.h>
+ 
+ #include <asm/acpi.h>
++#include <asm/io.h>
+ #include <asm/fixmap.h>
+ #include <asm/cpu.h>
+ #include <asm/cputype.h>
+@@ -167,12 +168,26 @@ static void __init smp_build_mpidr_hash(void)
+ 		pr_warn("Large number of MPIDR hash buckets detected\n");
+ }
+ 
++static void __init hawaii_ktrace_fdt(unsigned int slot, u32 color);
++
+ static void __init setup_machine_fdt(phys_addr_t dt_phys)
+ {
+ 	int size = 0;
+ 	void *dt_virt = fixmap_remap_fdt(dt_phys, &size, PAGE_KERNEL);
+ 	const char *name;
+ 
++	/* blue = dt_phys==0, magenta = misaligned, cyan = usable pointer */
++	hawaii_ktrace_fdt(20, !dt_phys ? 0xff0000ff :
++			  (dt_phys % 8) ? 0xffff00ff : 0xff00ffff);
++	/* yellow = FDT handed to us above 4 GiB */
++	if (dt_phys >> 32)
++		hawaii_ktrace_fdt(21, 0xffffff00);
++	/* orange = fixmap_remap_fdt() returned NULL despite a usable dt_phys */
++	if (!dt_virt)
++		hawaii_ktrace_fdt(22, 0xff00a5ff);
++	/* earlycon mirror of the bars, for QEMU log validation */
++	pr_info("HAWAII-FDT: PA=%pa VA=%px size=%d\n", &dt_phys, dt_virt, size);
++
+ 	if (dt_virt)
+ 		memblock_reserve(dt_phys, size);
+ 
+@@ -181,6 +196,8 @@ static void __init setup_machine_fdt(phys_addr_t dt_phys)
+ 	 * Pass dt_phys directly.
+ 	 */
+ 	if (!early_init_dt_scan(dt_virt, dt_phys)) {
++		/* red = early_init_dt_scan() rejected the FDT */
++		hawaii_ktrace_fdt(23, 0xffff0000);
+ 		pr_crit("\n"
+ 			"Error: invalid device tree blob: PA=%pa, VA=%px, size=%d bytes\n"
+ 			"The dtb must be 8-byte aligned and must not exceed 2 MB in size.\n"
+@@ -199,9 +216,14 @@ static void __init setup_machine_fdt(phys_addr_t dt_phys)
+ 	/* Early fixups are done, map the FDT as read-only now */
+ 	fixmap_remap_fdt(dt_phys, &size, PAGE_KERNEL_RO);
+ 
++	/* green = early_init_dt_scan() accepted the FDT */
++	hawaii_ktrace_fdt(24, 0xff00ff00);
+ 	name = of_flat_dt_get_machine_name();
+-	if (!name)
++	if (!name) {
++		/* white = accepted, but no machine name */
++		hawaii_ktrace_fdt(25, 0xffffffff);
+ 		return;
++	}
+ 
+ 	pr_info("Machine model: %s\n", name);
+ 	dump_stack_set_arch_desc("%s (DT)", name);
+@@ -278,6 +300,63 @@ u64 cpu_logical_map(unsigned int cpu)
+ 	return __cpu_logical_map[cpu];
+ }
+ 
++
++/* Diagnostic-only kernel progress bars (BGRA8888, left side of the framebuffer). */
++#define HAWAII_KTRACE_BASE 0x9e000000UL
++#define HAWAII_KTRACE_STRIDE_PX 720UL
++static void __init hawaii_ktrace_setup(unsigned int stage)
++{
++	void __iomem *v;
++	volatile u32 *p, *q;
++	u32 color;
++	unsigned int x, y;
++	unsigned long off, size = 16UL * HAWAII_KTRACE_STRIDE_PX * 4UL + 80UL;
++
++	if (stage < 1 || stage > 7)
++		return;
++	color = (u32[]){0xffff0000,
++			0xff00ff00,
++			0xff0000ff,
++			0xffffff00,
++			0xffff00ff,
++			0xff00ffff,
++			0xffffffff}[stage - 1];
++	off = (200UL + (stage - 1) * 22UL) * HAWAII_KTRACE_STRIDE_PX * 4UL +
++	      100UL * 4UL;
++	v = early_ioremap(HAWAII_KTRACE_BASE + off, size);
++	if (!v)
++		return;
++	p = (volatile u32 *)v;
++	for (y = 0; y < 16; y++)
++		for (x = 0; x < 80; x++)
++			p[y * HAWAII_KTRACE_STRIDE_PX + x] = color;
++	for (q = p; q < p + 16 * HAWAII_KTRACE_STRIDE_PX + 80; q += 16)
++		asm volatile("dc cvac, %0" : : "r"((unsigned long)q) : "memory");
++	asm volatile("dsb sy" : : : "memory");
++	early_iounmap(v, size);
++}
++/* FDT handoff bars: x=300, slots 20..25, BGRA8888. */
++static void __init hawaii_ktrace_fdt(unsigned int slot, u32 color)
++{
++	void __iomem *v;
++	volatile u32 *p, *q;
++	unsigned int x, y;
++	unsigned long off, size = 16UL * 720UL * 4UL + 80UL;
++
++	off = (200UL + slot * 22UL) * 720UL * 4UL + 300UL * 4UL;
++	v = early_ioremap(0x9e000000UL + off, size);
++	if (!v)
++		return;
++	p = (volatile u32 *)v;
++	for (y = 0; y < 16; y++)
++		for (x = 0; x < 80; x++)
++			p[y * 720UL + x] = color;
++	for (q = p; q < p + 16 * 720UL + 80; q += 16)
++		asm volatile("dc cvac, %0" : : "r"((unsigned long)q) : "memory");
++	asm volatile("dsb sy" : : : "memory");
++	early_iounmap(v, size);
++}
++
+ void __init __no_sanitize_address setup_arch(char **cmdline_p)
+ {
+ 	setup_initial_init_mm(_text, _etext, _edata, _end);
+@@ -288,8 +367,10 @@ void __init __no_sanitize_address setup_arch(char **cmdline_p)
+ 
+ 	early_fixmap_init();
+ 	early_ioremap_init();
++	hawaii_ktrace_setup(1);
+ 
+ 	setup_machine_fdt(__fdt_pointer);
++	hawaii_ktrace_setup(2);
+ 
+ 	/*
+ 	 * Initialise the static keys early as they may be enabled by the
+@@ -321,6 +402,7 @@ void __init __no_sanitize_address setup_arch(char **cmdline_p)
+ 
+ 	xen_early_init();
+ 	efi_init();
++	hawaii_ktrace_setup(3);
+ 
+ 	if (!efi_enabled(EFI_BOOT)) {
+ 		if ((u64)_text % MIN_KIMG_ALIGN)
+@@ -330,8 +412,10 @@ void __init __no_sanitize_address setup_arch(char **cmdline_p)
+ 	}
+ 
+ 	arm64_memblock_init();
++	hawaii_ktrace_setup(4);
+ 
+ 	paging_init();
++	hawaii_ktrace_setup(5);
+ 
+ 	acpi_table_upgrade();
+ 
+@@ -342,6 +426,7 @@ void __init __no_sanitize_address setup_arch(char **cmdline_p)
+ 		unflatten_device_tree();
+ 
+ 	bootmem_init();
++	hawaii_ktrace_setup(6);
+ 
+ 	kasan_init();
+ 
+@@ -375,6 +460,7 @@ void __init __no_sanitize_address setup_arch(char **cmdline_p)
+ 			"This indicates a broken bootloader or old kernel\n",
+ 			boot_args[1], boot_args[2], boot_args[3]);
+ 	}
++	hawaii_ktrace_setup(7);
+ }
+ 
+ static inline bool cpu_can_disable(unsigned int cpu)
+diff --git a/init/main.c b/init/main.c
+index 96f93bb06..260be723d 100644
+--- a/init/main.c
++++ b/init/main.c
+@@ -1013,6 +1013,40 @@ static void __init print_kernel_cmdline(const char *cmdline)
+ 		pr_notice("%s%s\n", KERNEL_CMDLINE_PREFIX, cmdline);
+ }
+ 
++
++/* Diagnostic-only kernel progress bars (BGRA8888, left side of the framebuffer). */
++#define HAWAII_KTRACE_BASE 0x9e000000UL
++#define HAWAII_KTRACE_STRIDE_PX 720UL
++static void __init hawaii_ktrace_main(unsigned int stage)
++{
++	void __iomem *mapped;
++	volatile u32 *p, *q;
++	u32 color;
++	unsigned int x, y;
++	unsigned long off, size = 16UL * HAWAII_KTRACE_STRIDE_PX * 4UL + 80UL;
++
++	if (stage < 8 || stage > 13)
++		return;
++	color = (u32[]){0xffff8000,
++			0xff8000ff,
++			0xff008080,
++			0xff808000,
++			0xff800080,
++			0xffc0c0c0}[stage - 8];
++	off = (200UL + (stage - 1) * 22UL) * HAWAII_KTRACE_STRIDE_PX * 4UL +
++	      100UL * 4UL;
++	mapped = ioremap(HAWAII_KTRACE_BASE + off, size);
++	if (!mapped)
++		return;
++	p = (volatile u32 *)mapped;
++	for (y = 0; y < 16; y++)
++		for (x = 0; x < 80; x++)
++			p[y * HAWAII_KTRACE_STRIDE_PX + x] = color;
++	for (q = p; q < p + 16 * HAWAII_KTRACE_STRIDE_PX + 80; q += 16)
++		asm volatile("dc cvac, %0" : : "r"((unsigned long)q) : "memory");
++	asm volatile("dsb sy" : : : "memory");
++	iounmap(mapped);
++}
+ asmlinkage __visible __init __no_sanitize_address __noreturn __no_stack_protector
+ void start_kernel(void)
+ {
+@@ -1037,6 +1066,7 @@ void start_kernel(void)
+ 	page_address_init();
+ 	pr_notice("%s", linux_banner);
+ 	setup_arch(&command_line);
++	hawaii_ktrace_main(8);
+ 	mm_core_init_early();
+ 	/* Static keys and static calls are needed by LSMs */
+ 	jump_label_init();
+@@ -1053,6 +1083,7 @@ void start_kernel(void)
+ 	print_kernel_cmdline(saved_command_line);
+ 	/* parameters may set static keys */
+ 	parse_early_param();
++	hawaii_ktrace_main(9);
+ 	after_dashes = parse_args("Booting kernel",
+ 				  static_command_line, __start___param,
+ 				  __stop___param - __start___param,
+@@ -1122,6 +1153,7 @@ void start_kernel(void)
+ 	/* init some links before init_ISA_irqs() */
+ 	early_irq_init();
+ 	init_IRQ();
++	hawaii_ktrace_main(10);
+ 	tick_init();
+ 	rcu_init_nohz();
+ 	timers_init();
+@@ -1131,6 +1163,7 @@ void start_kernel(void)
+ 	vdso_setup_data_pages();
+ 	timekeeping_init();
+ 	time_init();
++	hawaii_ktrace_main(11);
+ 
+ 	/* This must be after timekeeping is initialized */
+ 	random_init();
+@@ -1155,6 +1188,9 @@ void start_kernel(void)
+ 	 * this. But we do want output early, in case something goes wrong.
+ 	 */
+ 	console_init();
++	hawaii_ktrace_main(12);
++	hawaii_ktrace_main(8);  /* reescrito apos console_init() */
++	hawaii_ktrace_main(9);
+ 	if (panic_later)
+ 		panic("Too many boot %s vars at `%s'", panic_later,
+ 		      panic_param);
+@@ -1217,6 +1251,7 @@ void start_kernel(void)
+ 	kcsan_init();
+ 
+ 	/* Do the rest non-__init'ed, we're now alive */
++	hawaii_ktrace_main(13);
+ 	rest_init();
+ 
+ 	/*

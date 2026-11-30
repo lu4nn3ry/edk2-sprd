@@ -16,8 +16,7 @@ import struct
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LIBSTUB_PATCH = ROOT / "validation/patches/hawaii-libstub-v6-black.patch"
-FDTDIG_PATCH = pathlib.Path(
-    "/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/hawaii-fdtdiag-full.patch")
+FDTDIG_PATCH = ROOT / "validation/patches/hawaii-fdtdiag-full.patch"
 BUILD_SCRIPT = ROOT / "tools/build_fdtdiag_v6_kernel.sh"
 V6_ENTRY = 0x10D0
 
