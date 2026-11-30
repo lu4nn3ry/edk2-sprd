@@ -47,7 +47,16 @@ def main() -> int:
     ap.add_argument('--results', type=pathlib.Path)
     ap.add_argument('--startup-file', type=pathlib.Path, default=None,
                     help='expected startup.nsh (defaults to the production script)')
+    ap.add_argument('--file-sha', action='append', default=[],
+                    metavar='NAME=SHA256',
+                    help='override the expected hash of one ESP file')
     args = ap.parse_args()
+    expected_files = dict(EXPECTED_FILES)
+    for item in args.file_sha:
+        name, value = item.split('=', 1)
+        if name not in expected_files:
+            ap.error(f'unknown ESP file {name!r}')
+        expected_files[name] = value
     data = args.image.read_bytes()
     expected_startup = (args.startup_file.read_text() if args.startup_file
                         else STARTUP)
@@ -97,7 +106,7 @@ def main() -> int:
             check('mdir_readable', listing.returncode == 0, listing.stdout[:200])
             # mtype rewrites line endings on text files, so copy the bytes out
             # verbatim before hashing.
-            for name, expected in EXPECTED_FILES.items():
+            for name, expected in expected_files.items():
                 dest = pathlib.Path(tmp) / name
                 proc = subprocess.run(['mcopy', '-i', str(path),
                                        f'::/{name}', str(dest)],

@@ -1,0 +1,82 @@
+# Causa raiz: `Image` sem `LoadOptions` — reprodução local (2026-11-30)
+
+## Histórico confiável
+
+Os ciclos de hardware `20261130-002751-RAMESP-KERNEL-UBUNTU`
+(`d859089f…`), `20261130-003749-RAMESP-EFIDIAG` (`47699249…`) e
+`20261130-0044xx-RAMESP-EFIDIAG2` (`0073c991…`) carregaram um kernel de
+~13 MiB da ESP FAT16 em RAM, mas não trouxeram SSH/ECM. A leitura da tela
+indicou que os banners do `startup.nsh` não apareciam e que o `Image` era
+iniciado sem argumentos. O `boot_b` permaneceu `9af73f3d…` em todos eles.
+
+## Reprodução determinística em QEMU
+
+ESP FAT16 idêntica à de produção, mas com:
+
+```
+echo === NOARGS-PROBE-4769 ===
+Image
+echo === IMAGE-RETURNED-%lasterror% ===
+pause
+```
+
+Comando: `tools/build_hawaii_hw_esp.py` +
+`qemu-system-aarch64 -M virt,gic-version=2 -cpu cortex-a55 -m 4G -nographic
+-no-reboot -kernel /tmp/opencode/hawaii-qemu-out/uefi-hawaii-kernel
+-semihosting-config enable=on,target=native -drive ...virtio-blk...
+-device loader,file=<esp>,addr=0x86000000`.
+
+Resultado (`artifacts/cycles/20261130-ram-esp-noargs/qemu-noargs.log`):
+
+- `FSOpen: Open '\startup.nsh' Success`
+- `FSOpen: Open '\Image' Success`
+- `[Security] 3rd party image[0] can be loaded after EndOfDxe: VenHw(...)/\Image.`
+- `Loading driver at 0x000F7EC7000 EntryPoint=0x000F7EC8020`
+- `ProtectUefiImageCommon ... 0xCB5400`
+- **nenhum** `Booting Linux`, `Linux version`, `Using DTB` ou `Generating empty DTB`.
+
+Ou seja: o kernel é carregado e a execução some. É exatamente o quadro do
+aparelho. O mesmo ESP com `dtb=\qemu-virt.dtb ... root=PARTUUID=...` chega a
+`hawaii login:` em ~1,5 s (`qemu-run-fat16.log`), então o problema não é
+FAT16, BlockIo, DTB nem o firmware.
+
+## Mecanismo
+
+Sem `LoadOptions`, `efi_handle_cmdline()` devolve uma string vazia e
+`allocate_new_fdt_and_exit_boot()` cria um FDT vazio. Sem `console=` não há
+saída serial e sem `root=` não há montagem da rootfs — o kernel pode até
+seguir rodando, mas nunca cria `systemd`, `sshd` ou `usb0`. Daí o silêncio e
+a ausência de SSH/ECM mesmo com handoff correto.
+
+A linha `[Security] 3rd party image[%p] can be loaded after EndOfDxe:` é
+informativa (`Defer3rdPartyImageLoad.c:342`), não um erro do kernel.
+
+## Correção
+
+Tornar a linha de comando parte do kernel, para que um `StartImage` sem
+argumentos receba `dtb=`, `root=` e `console=`:
+
+- fragmento `artifacts/sd-ubuntu/hawaii-kernel-forced-cmdline.config`:
+  `CONFIG_CMDLINE_FORCE=y` +
+  `CONFIG_CMDLINE="dtb=\\hawaii.dtb init=/sbin/init root=PARTUUID=… rootwait console=ttyAMA0 console=ttyS1,115200 loglevel=8 systemd.show_status=1 clk_ignore_unused pd_ignore_unused"`;
+- build via `artifacts/sd-ubuntu/build_forced_cmdline_kernel.sh`;
+- com `CONFIG_CMDLINE_FORCE`, `efi_parse_options()` e
+  `handle_cmdline_files()` usam o cmdline embutido, então `dtb=\hawaii.dtb`
+  é resolvido no mesmo volume FAT que contém o `Image`.
+
+## Validação local concluída
+
+- Kernel `ca0bb4a15c8f8416daa11a01024a8211cf175ed4f3958e308b488cffbf240be4`:
+  `validation/test_forced_cmdline_boot.py` → **13/13** (`results/step8h.json`).
+  Log `artifacts/cycles/20261130-forced-cmdline/qemu-forced-noargs.log` mostra
+  `Kernel command line: dtb=\hawaii.dtb ...`, `Machine model:
+  linux,dummy-virt`, `VFS: Mounted root (ext4 filesystem)`, `systemd[1]` e
+  `hawaii login:` — com `startup.nsh` contendo somente `Image`.
+- Imagem de produção
+  `bc3ac6b9b90a86bb633f28800a2aea05217a1eb9b8881d326b90afeb5074c742`:
+  `validation/test_ram_esp_bootimg.py` → **18/18** (`results/step8i.json`),
+  ESP `2ed520a606b962c439073440dd8959d5f82efc83578b4beb6214e23b3bc573a5`,
+  DTB de produção `0208a667…`, geometria/AVB inalterados.
+
+Nenhum flash foi feito até aqui. Próximo passo: ciclo único controlado em
+`boot_a` com `bc3ac6b9…`, espera SSH/ECM e restauração para `_b`.
