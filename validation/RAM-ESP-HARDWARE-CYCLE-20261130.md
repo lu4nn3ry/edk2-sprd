@@ -81,3 +81,39 @@ DTB, BootShim, WDT hook and AVB footer; only the ESP/script hash differs).
 Runner: `tools/hawaii_ram_esp_diag_cycle.py`.
 
 No flash has been performed with the diagnostic image as of this report.
+
+## Diagnostic run 1 — `47699249…` (`20261130-003749-RAMESP-EFIDIAG`)
+
+Result: no SSH/ECM again, but two new facts:
+
+- The EFI-stub diagnostic script (`efi=debug`, `pause`) produced **no visible
+  `pause`** on the framebuffer. Either `startup.nsh` is not being executed,
+  its ConOut is not the framebuffer, or `Image` is started by BDS before the
+  Shell. Deciding between those needs a liveness marker, not another guess.
+- The newest cboot session is generation 1834, slot A, `stage=kernel`,
+  `hw watchdog int raw status 0x8`, `reset_mode: (2)-(normal)` and **zero**
+  `wdgreboot` entries. Unlike the two earlier cycles, the AP watchdog did
+  **not** fire during the 300 s wait. The `INT_CLR` fix may finally be
+  effective; keep it, but do not call it closed until a longer Ubuntu session
+  survives.
+
+Recovery this time went through fastboot (`set_active b` OKAY); final state
+slot `_b`, `boot_completed=1`, `boot_b=9af73f3d…` intact.
+
+## Next diagnostic image — `0073c991…` (prepared, cycle in progress)
+
+`startup.nsh` now puts the liveness marker and directory listing **before**
+the kernel call and prints the Shell exit status **after** it:
+
+```
+echo === STARTUP-NSH-ALIVE-4769 ===
+dir fs0:\
+Image dtb=\hawaii.dtb ... efi=debug ...
+echo === IMAGE-RETURNED-%lasterror% ===
+pause
+```
+
+Interpretation of the photograph: banner/dir present ⇒ `startup.nsh` runs and
+ConOut is visible; `IMAGE-RETURNED=<code>` present ⇒ exact EFI-stub status is
+recovered; neither present ⇒ `Image` is being started by BDS before the Shell
+and the payload path must be changed (no reliance on `startup.nsh`).
