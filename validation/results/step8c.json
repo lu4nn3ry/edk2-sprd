@@ -1,0 +1,26 @@
+{
+  "gate": "hawaii-hardware-ubuntu-wdt-intclr",
+  "cycle": "20261130-000132-WDT-INTCLR-UBUNTU",
+  "image_sha256": "8d1c0d20b689fbbcc3de88918286446cd585473086a4849135e9927281de3f97",
+  "change": "WDT_INT_CLR=1 in production BootShim",
+  "checks": [
+    {"name": "image_hash_matches_approved", "status": "PASS", "evidence": "8d1c0d20…"},
+    {"name": "fallback_sha_before", "status": "PASS", "evidence": "boot_b=9af73f3d…"},
+    {"name": "boot_a_written_and_verified", "status": "PASS", "evidence": "boot_a after dd = 8d1c0d20…"},
+    {"name": "boot_a_before_backed_up", "status": "PASS", "evidence": "/home/luan/backups/hawaii-boot-a-pre-wdtfix-20261129.img"},
+    {"name": "misc_backed_up", "status": "PASS", "evidence": "/home/luan/backups/hawaii-misc-pre-wdtfix-20261129.bin"},
+    {"name": "set_active_a", "status": "PASS", "evidence": "fastboot set_active a OKAY"},
+    {"name": "ubuntu_ssh_300s", "status": "FAIL", "evidence": "no SSH reply at 192.168.7.2"},
+    {"name": "usb_ecm_interface", "status": "FAIL", "evidence": "interface USB=nenhuma"},
+    {"name": "uboot_log_captured", "status": "FAIL", "evidence": "Android did not return; no uboot_log.bin"},
+    {"name": "watchdog_raw_status_classified", "status": "FAIL", "evidence": "0x8 vs 0x9 not observable in this cycle"},
+    {"name": "firmware_dxe_core_reached", "status": "PASS", "evidence": "photos show BDS boot-option list and UEFI Shell"},
+    {"name": "ram_esp_fs0_mounted", "status": "FAIL", "evidence": "no HAWAII-ESP-BLOCKIO-OK / FSOpen on screen"},
+    {"name": "uefi_loads_kernel", "status": "FAIL", "evidence": "BDS fell through to Boot0005 UEFI Shell"},
+    {"name": "fallback_b_never_written", "status": "PASS", "evidence": "boot_b unchanged before and after dd"},
+    {"name": "slot_restored_to_b", "status": "FAIL", "evidence": "fastboot transient then unavailable; BROM restore started"}
+  ],
+  "summary": {"pass": 8, "fail": 7, "gate": "FAIL"},
+  "report": "validation/HARDWARE-CYCLE-20261130-000132.md",
+  "next_action": "Stage a validated EFI kernel + DTB + startup.nsh in the RAM ESP and prove it in QEMU before any further flash."
+}
