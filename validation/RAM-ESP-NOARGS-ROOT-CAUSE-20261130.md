@@ -112,4 +112,35 @@ vazio — nesse caso a próxima instrumentação será no stub, não no kernel.
 - Runner: `tools/hawaii_pstore_cycle.py` (ciclo único, lê `/sys/fs/pstore`
   no Android antes da restauração final).
 
+### Resultado do ciclo com pstore
+
+`20261130-011451-RAMESP-PSTORE`, imagem `6712c4a4…`:
+
+- SSH/ECM não responderam em 300 s; `/sys/fs/pstore` voltou **vazio**.
+- `reset_mode: (2)-(normal)`, sem watchdog; `boot_b=9af73f3d…` intacto;
+  restauração para `_b` concluída (gen 1840).
+- A leitura direta do ramoops no Android também não é possível: o kernel stock
+  não expõe `/dev/mem`, e nem o DTB stock nem o EDK2 reservam `0xfff80000`
+  (`/proc/iomem` mostra a faixa como System RAM comum). Logo, pstore vazio é
+  ambíguo: aborto pré-EBS **ou** kernel que escreveu num buffer que o Android
+  não consegue ler.
+- Evidência visual (msg 1881): o `Image` retornou ao BDS
+  (`Boot0003`/`Boot0004` → `Boot0005`), o que aponta para erro devolvido pelo
+  EFI stub antes do `ExitBootServices`.
+
+### Instrumentação do EFI stub (em build)
+
+A ESP em RAM é `EFI_WRITE_PROTECTED` (`HawaiiEspDxe.c:98`), então marcadores
+em arquivo não funcionariam. O patch
+`artifacts/sd-ubuntu/hawaii-fb-trace.patch` desenha quatro barras de 60x100 px
+no framebuffer (`0x9e000000`, 720x1600, BGRA8888, `dc cvac` + `dsb sy`):
+
+1. vermelho — entrada em `efi_zboot_entry()`;
+2. verde — depois de `efi_handle_cmdline()`;
+3. azul — depois da alocação, antes de descomprimir;
+4. amarelo — imediatamente antes de `efi_exit_boot_services()`.
+
+A foto da tela dirá qual foi a última barra desenhada, sem depender de
+ConOut, filesystem ou do Android.
+
 Nenhuma gravação em `boot_b`.

@@ -1,0 +1,15 @@
+{
+  "gate": "pstore-diagnostic-hardware",
+  "cycle": "/home/luan/unixnu/artifacts/cycles/20261130-011451-RAMESP-PSTORE/cycle.json",
+  "image_sha256": "6712c4a4f1e4b8a7cdb7560771693258f77b559b3c2fba326c00e470877fe5e7",
+  "kernel_sha256": "307430a87954bfdee3a58a1d712226072ba2c97caec13747b1152b0e3e29971f",
+  "checks": [
+    {"name": "ubuntu_ssh", "status": "FAIL", "evidence": "no SSH/ECM in 300s"},
+    {"name": "pstore_populated", "status": "FAIL", "evidence": "/sys/fs/pstore empty"},
+    {"name": "pstore_readable_from_android", "status": "FAIL", "evidence": "no /dev/mem; ramoops not reserved in stock DTB or EDK2"},
+    {"name": "no_watchdog_reset", "status": "PASS", "evidence": "reset_mode (2)-(normal), wdgreboot=0"},
+    {"name": "boot_b_intact", "status": "PASS", "evidence": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"},
+    {"name": "restored_to_b", "status": "PASS", "evidence": "slot _b, boot_completed=1, fallback_ok=true"}
+  ],
+  "summary": {"pass": 3, "fail": 3}
+}
