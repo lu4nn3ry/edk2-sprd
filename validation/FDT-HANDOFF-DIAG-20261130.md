@@ -109,6 +109,12 @@ console é `ttyAMA0`, então o getty fica preso em
 teste local, o rootfs GPT recebe uma cópia da unit com `TTYPath=/dev/ttyAMA0`;
 o rootfs do SD **não é alterado**.
 
+Com essas duas correções de harness, o kernel de diagnóstico QEMU fecha
+**14/14** (`results-virt-final.json`): `HAWAII-FDT`,
+`Linux version`, `VFS: Mounted root`, `systemd[1]` e `hawaii login:` presentes,
+sem panic/ASSERT. Isso valida o kernel e o encadeamento local; **não** prova o
+hardware.
+
 ## 6. Kernel de diagnóstico em construção
 
 Patch: `/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/hawaii-fdtdiag-full.patch` (ktrace v7 +
