@@ -1,0 +1,96 @@
+{
+  "summary": {
+    "status": "PASS",
+    "pass": 16,
+    "fail": 0
+  },
+  "artifacts": {
+    "firmware_sha256": "6177a6f72c7f31c5243e7c657b2dd3d97734bf2cdba65d3636d75f11265d4c7e",
+    "kernel_sha256": "d03ae855b1da46fba6b103bae52c4ac6143a8b49142562efffd01d5735d78e8e",
+    "dtb_sha256": "26deb42d8b09590130cce8af0cc67def513613b35b5dbf6f74f27589184815a2",
+    "rootfs_sha256": "a1a482da04cff5e1a82c75c90ef00729a3d1787794d6cb6f90b0dd1f6bc9979a",
+    "base_sha256": "4b14c18f7e90a063b61462ea1462a5732c154bf6adad594974fe6487cd98a8de"
+  },
+  "checks": [
+    {
+      "name": "minirootfs_pinned",
+      "status": "PASS",
+      "evidence": "4b14c18f7e90a063b61462ea1462a5732c154bf6adad594974fe6487cd98a8de"
+    },
+    {
+      "name": "firmware_present",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/qemu-out/uefi-hawaii-kernel"
+    },
+    {
+      "name": "kernel_present",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/sd-ubuntu/kernel-fdtdiag-v6-out/Image.zboot"
+    },
+    {
+      "name": "dtb_present",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/cycles/20261130-ram-esp-kernel-payload/qemu/payload/qemu-virt.dtb"
+    },
+    {
+      "name": "rootfs_present",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/sd-ubuntu/alpine-3244/alpine-rootfs.img"
+    },
+    {
+      "name": "ram_esp_built",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/qemu-work/alpine-qemu-mx56l20a/esp.img 16777216"
+    },
+    {
+      "name": "edk2_banner",
+      "status": "PASS",
+      "evidence": "Unisoc Woa Project edk2-sprd"
+    },
+    {
+      "name": "bds_booted_image",
+      "status": "PASS",
+      "evidence": "[Bds]Booting"
+    },
+    {
+      "name": "kernel_started",
+      "status": "PASS",
+      "evidence": "Linux version"
+    },
+    {
+      "name": "dtb_handoff",
+      "status": "PASS",
+      "evidence": "Machine model:"
+    },
+    {
+      "name": "rootfs_mounted",
+      "status": "PASS",
+      "evidence": "VFS: Mounted root (ext4 filesystem)"
+    },
+    {
+      "name": "alpine_release",
+      "status": "PASS",
+      "evidence": "3.24.4"
+    },
+    {
+      "name": "alpine_handoff",
+      "status": "PASS",
+      "evidence": "HAWAII-ALPINE-HANDOFF-OK"
+    },
+    {
+      "name": "serial_getty",
+      "status": "PASS",
+      "evidence": "hawaii login:"
+    },
+    {
+      "name": "no_kernel_panic",
+      "status": "PASS",
+      "evidence": "nenhum panic"
+    },
+    {
+      "name": "no_synchronous_exception",
+      "status": "PASS",
+      "evidence": "nenhuma excecao sincrona"
+    }
+  ]
+}
