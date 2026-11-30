@@ -1,6 +1,11 @@
-# Primeira evidência visual de execução do kernel em hardware (2026-11-30)
+# Ciclo 20261130-051854-OPENMAPPLE-PSTORE — correção de interpretação
 
-Status: **evidência visual coletada; aparelho ainda no slot A; recuperação pendente; nenhum gate fechado**.
+Status: **evidência de bootloader coletada; nenhum gate fechado; aparelho restaurado para `_b`**.
+
+Este documento **corrige** a versão publicada no commit `4d94f9d`, que afirmava que
+quatro barras coloridas provavam que o kernel tinha passado por
+`setup_machine_fdt()`, `efi_init()` e `arm64_memblock_init()` e parado em
+`paging_init()`. Essa afirmação estava errada e foi retirada.
 
 ## Ciclo
 
@@ -13,90 +18,79 @@ Status: **evidência visual coletada; aparelho ainda no slot A; recuperação pe
 | Seletor | `fastboot set_active a` → `OKAY` (`successful_boot=1`) |
 | Boot | manual, operador pressionou Power; **sem** `fastboot reboot` |
 
-O `dd` gravou `boot_a` e a verificação leu de volta o hash esperado. `boot_b` foi
-verificado antes da escrita (`9af73f3d…`, intacto).
+Antes da escrita: `boot_b=9af73f3d…` intacto. O `dd` gravou `boot_a` e a leitura
+de volta confirmou `844751…`.
 
 ## Problema de processo
 
 O comando em background foi morto pelo timeout do harness (120 s) enquanto o
-script esperava o ADB (parâmetro `--timeout 180`). Como o `SIGTERM` ocorreu
-antes do bloco `finally`, **a restauração automática para o slot B não rodou** e
-o `uboot_log`/pstore deste ciclo ainda não foram capturados. O aparelho estava
-sem ADB e sem fastboot no momento da observação.
+script esperava o ADB (`--timeout 180`). Como o `SIGTERM` veio antes do bloco
+`finally`, a restauração automática para o slot B não rodou. O operador entrou
+em fastboot manualmente (Power + Volume Down) e eu rodei `fastboot set_active b`
+→ `OKAY`, seguido de Power. Recuperação confirmada:
 
-Correção de processo: ciclos com boot manual devem ser iniciados com timeout do
-shell bem maior que o `--timeout` interno do script, para que o `finally` sempre
-execute.
+- slot `_b`, `sys.boot_completed=1`, root via `mali_kroot`;
+- `boot_a=844751…` (imagem do ciclo), `boot_b=9af73f3d…` (intacto);
+- `uboot_log` copiado para `evidence-recovered/uboot_log.bin`;
+- `/sys/fs/pstore` estava **vazio** — nenhum dmesg/console do kernel foi salvo;
+- nenhum marcador `UNIXNU:` ou `DARWINBOOT:` no pstore.
 
-## Evidência visual
+Correção de processo: ciclos com boot manual precisam de timeout do shell maior
+que o `--timeout` interno do script, para o `finally` sempre executar.
 
-Antes deste ciclo, `file_39.jpg` (boot A persistente com a imagem de diagnóstico
-anterior) não mostrava **nenhuma** barra e o pstore estava vazio. Neste ciclo o
-operador relatou, em sequência:
+## Evidência do `uboot_log` (classificador por geração)
 
-1. uma barra ciano e uma vermelha;
-2. depois de um tempo, vermelha, verde, azul escura e amarela;
-3. uma barra vermelha pequena no lado esquerdo da tela.
+Log circular de 16 slots de 256 KiB. A sessão mais nova é geração **1860**, slot
+A. Linha do tempo (RTC = UTC+8):
 
-A foto `file_40.jpg` (720×1280) foi analisada programaticamente (PIL, sem numpy):
-há 4 blobs de cor saturada e bem delimitados, em x≈541–597:
+| Geração | RTC | Slot | Conteúdo |
+|---|---|---|---|
+| 1859 | 13:19:51 | A | nosso boot: `avb slot verify OK!`, `set_root_of_trust succeeded.`, `uboot postload` |
+| 1860 | 13:24:51 | A | `reset_mode: (8)-(cm4_watchdog_timeout)`; `enter mode wdgreboot, consume time: 5603ms` |
+| 1860 | 13:29:39 | B | boot após `set_active b`, Android restaurado |
 
-| Blob | Cor média | Caixa (x,y) |
-|---|---|---|
-| 1 | ciano `(58,231,225)` | x 541–590, y 684–739 |
-| 2 | verde `(103,199,101)` | x 553–586, y 855–906 |
-| 3 | azul-claro `(150,182,223)` | x 576–597, y 942–965 |
-| 4 | amarelo `(222,192,80)` | x 560–597, y 1030–1066 |
+Classificação: `stage=watchdog`, sem `ELR`, sem abort. O bootloader **completou**
+o handoff (AVB OK, root-of-trust, postload) e o boot terminou por watchdog
+~5,6 s depois. Isso responde ao item 24–27 da `msg_1962`: **foi `reset_mode 8`,
+não `reset_mode 2`** — mas isso vale para o boot que se seguiu ao handoff, não
+para um alegado “retorno limpo ao BDS pré-EBS”.
 
-Há também 16 faixas horizontais de branco, mas OCR (Tesseract, com e sem
-limiarização) só produziu ruído: o painel está rachado e com espelhamento, então
-essas faixas são reflexo/artefato, **não** texto de console. Não há indício de
-userspace.
+## O que a foto **não** prova
 
-## Interpretação
+O operador relatou (seq 89941): **“é uma só a esquerda superior; a tela está
+trincada e com espelhamento, então você pode ver artefatos, mas tá aí.”**
 
-As cores vêm dos dois patches instrumentais do kernel híbrido, ambos com
-framebuffer BGRA8888 em `0x9e000000`:
+A análise programática da `file_40.jpg` encontrou 4 blobs saturados em
+x≈541–597, y≈684–1066. Com o vidro rachado e espelhado, **esses blobs não podem
+ser mapeados para estágios do kernel**: não há como separar barra real de reflexo.
+A `msg_1962`, enviada junto com a `file_41.jpg`, descreve a tela ainda em
+UEFI/BDS (EntryPoint `0x000F7F62000`, tabelas `[Bds]`), sem barras em x≈100–180
+e sem transição para o framebuffer do kernel.
 
-- `hawaii-libstub-v6-black.patch`: barras **grandes** (60×100 px) em x=660.
-  Vermelha = entrada do `efi_zboot_entry`; ciano (stage 5) = retorno de
-  `efi_exit_boot_services()` com `EFI_SUCCESS`. Isso prova que o EFI_STUB
-  atravessou `ExitBootServices()` — exatamente o ponto em que a v7 voltava ao
-  BDS.
-- `hawaii-ktrace-v7.patch`: barras **pequenas** (80×16 px) em x=100–180, uma por
-  etapa de `setup_arch()`. A sequência vermelha → verde → azul → amarela é:
+Portanto **retiro** as conclusões baseadas nesses blobs:
 
-| Barra | Stage | Ponto |
-|---|---|---|
-| vermelha | 1 | após `early_ioremap_init()` |
-| verde | 2 | **após `setup_machine_fdt()`** |
-| azul | 3 | após `efi_init()` |
-| amarela | 4 | após `arm64_memblock_init()` |
-| magenta | 5 | após `paging_init()` |
-| ciano | 6 | após `bootmem_init()` |
+- ~~`setup_machine_fdt()` passou em hardware~~ — **não provado**;
+- ~~`efi_init()` e `arm64_memblock_init()` passaram~~ — **não provado**;
+- ~~a parada está dentro de `paging_init()`~~ — **não provado**.
 
-Portanto:
+O registro canônico (`AGENTS.md`, seção “FDT/diagnóstico 2026-11-30”, baseado em
+`file_38.jpg`) continua válido como hipótese líder: **uma única barra vermelha
+em x≈100–180 é compatível com parada dentro de `setup_machine_fdt()`, no
+`cpu_relax()` de `early_init_dt_scan()`**. A nova foto não refuta nem confirma
+isso de forma confiável.
 
-- `setup_machine_fdt()` **passou em hardware**. A hipótese antiga de travamento
-  no parse do FDT está refutada pelo próprio aparelho.
-- `efi_init()` e `arm64_memblock_init()` também passaram.
-- A parada está entre o stage 4 e o stage 5, ou seja, **dentro de
-  `paging_init()`** (ou imediatamente após, antes do stage 5).
+## O que muda na prática
 
-A posição x≈540–600 observada na foto é compatível com o espelhamento do painel
-(720 − 180 = 540 / 720 − 100 = 620); a geometria exata não é confiável porque o
-vidro está trincado.
-
-## O que isso muda
-
-O gargalo deixou de ser o bootloader, o AVB, o `cert_key`, o FDT ou o
-`ExitBootServices()`. Todos esses estágio foram atravessados. O próximo
-experimento deve instrumentar **dentro de `paging_init()`**, com uma única
-mudança por vez, e só pode ser flashado após:
-
-1. recuperação do slot B (`fastboot set_active b`, sem reboot) e captura do
-   `uboot_log`/pstore deste ciclo;
-2. build + validação local (QEMU e estática) do kernel com a sonda fina;
-3. relatório, `results/stepN.json` e commit próprios.
+1. O bootloader não é mais o suspeito: AVB, root-of-trust e handoff passaram.
+2. O watchdog dispara depois do handoff. O gate 7 desarmou `0x644e0000` no
+   BootShim, mas `cm4_watchdog_timeout` é domínio diferente; referência histórica
+   (seq 12641) indica que em ports Linux/UMS9230 o watchdog precisa ser
+   **alimentado**, não apenas desarmado.
+3. A única sonda confiável até aqui é o `uboot_log` + o classificador por
+   geração. Fotos de painel rachado são no máximo indicativas.
+4. Próximo experimento (ainda **sem flash**): instrumentar o início do kernel
+   com saída **não visual** (pstore/earlycon) em `setup_machine_fdt()` e no
+   feed do watchdog; validar com DTB hawaii de produção em QEMU, relatório,
+   `results/stepN.json` e commit antes de qualquer ciclo novo.
 
 Nenhum flash adicional foi feito neste registro.
