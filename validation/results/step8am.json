@@ -1,0 +1,79 @@
+{
+  "gate": "fdtdiag-v6-geometry",
+  "kernel_sha256": "3535f64a435b2664921f658a70b797bd20a3d79b4d8df1628163bc3aac15b8bb",
+  "image_sha256": "ee67bccaf7d6a3beba23f9091e25cae0efdfe5cfa4bb34b2e9dc4e90878997cb",
+  "layout": {
+    "offset": 64,
+    "magic": 523,
+    "entry": 4304,
+    "size": 13337088,
+    "text": 13332480
+  },
+  "checks": [
+    {
+      "name": "kernel_exists",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/sd-ubuntu/kernel-fdtdiag-v6-out/Image.zboot"
+    },
+    {
+      "name": "pe64",
+      "status": "PASS",
+      "evidence": "PE@0x40 magic=0x20b"
+    },
+    {
+      "name": "v6_entry_point",
+      "status": "PASS",
+      "evidence": "entry=0x10d0 expected=0x10d0"
+    },
+    {
+      "name": "text_section_present",
+      "status": "PASS",
+      "evidence": ".text=0xcb7000"
+    },
+    {
+      "name": "libstub_patch_files",
+      "status": "PASS",
+      "evidence": "['drivers/firmware/efi/libstub/fdt.c', 'drivers/firmware/efi/libstub/zboot.c']"
+    },
+    {
+      "name": "black_ebs_bar",
+      "status": "PASS",
+      "evidence": "black=2 white=0"
+    },
+    {
+      "name": "fdtdiag_bars_patch",
+      "status": "PASS",
+      "evidence": "slots 20-25 in setup.c/init/main.c"
+    },
+    {
+      "name": "build_applies_both_patches",
+      "status": "PASS",
+      "evidence": "FDT bars + EBS fix"
+    },
+    {
+      "name": "build_restores_libstub",
+      "status": "PASS",
+      "evidence": "pinned kernel tree restored after build"
+    },
+    {
+      "name": "qemu_14_14",
+      "status": "PASS",
+      "evidence": "{'pass': 14, 'fail': 0}"
+    },
+    {
+      "name": "static_18_18",
+      "status": "PASS",
+      "evidence": "{'pass': 18, 'fail': 0, 'gate': 'PASS'}"
+    },
+    {
+      "name": "production_kernel_in_esp",
+      "status": "PASS",
+      "evidence": "3535f64a435b2664921f658a70b797bd20a3d79b4d8df1628163bc3aac15b8bb"
+    }
+  ],
+  "summary": {
+    "pass": 12,
+    "fail": 0,
+    "gate": "PASS"
+  }
+}

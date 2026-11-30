@@ -1,0 +1,81 @@
+{
+  "gate": "forced-cmdline-noargs-qemu",
+  "kernel_sha256": "3535f64a435b2664921f658a70b797bd20a3d79b4d8df1628163bc3aac15b8bb",
+  "dtb_sha256": "26deb42d8b09590130cce8af0cc67def513613b35b5dbf6f74f27589184815a2",
+  "checks": [
+    {
+      "name": "kernel_exists",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/sd-ubuntu/kernel-fdtdiag-v6-out/Image.zboot"
+    },
+    {
+      "name": "kernel_sha256",
+      "status": "PASS",
+      "evidence": "3535f64a435b2664921f658a70b797bd20a3d79b4d8df1628163bc3aac15b8bb"
+    },
+    {
+      "name": "forced_cmdline_embedded",
+      "status": "PASS",
+      "evidence": "PARTUUID=b7a9c1de present in image"
+    },
+    {
+      "name": "forced_dtb_embedded",
+      "status": "PASS",
+      "evidence": "hawaii.dtb name present in image"
+    },
+    {
+      "name": "rootfs_partuuid",
+      "status": "PASS",
+      "evidence": "B7A9C1DE-4F2A-4A1B-9A55-6D0A7F2E8C31"
+    },
+    {
+      "name": "esp_fat16",
+      "status": "PASS",
+      "evidence": "FAT16 marker"
+    },
+    {
+      "name": "startup_script_found",
+      "status": "PASS",
+      "evidence": "FSOpen startup.nsh"
+    },
+    {
+      "name": "kernel_loaded",
+      "status": "PASS",
+      "evidence": "UEFI LoadImage of \\Image"
+    },
+    {
+      "name": "dtb_from_builtin_cmdline",
+      "status": "PASS",
+      "evidence": "[    0.000000] Machine model: linux,dummy-virt"
+    },
+    {
+      "name": "linux_started",
+      "status": "PASS",
+      "evidence": "kernel reached Linux version"
+    },
+    {
+      "name": "rootfs_mounted",
+      "status": "PASS",
+      "evidence": "rootfs mounted"
+    },
+    {
+      "name": "systemd_started",
+      "status": "PASS",
+      "evidence": "userspace started"
+    },
+    {
+      "name": "login_prompt",
+      "status": "PASS",
+      "evidence": "Ubuntu login prompt"
+    },
+    {
+      "name": "no_panic",
+      "status": "PASS",
+      "evidence": "no panic/ASSERT"
+    }
+  ],
+  "summary": {
+    "pass": 14,
+    "fail": 0
+  }
+}
