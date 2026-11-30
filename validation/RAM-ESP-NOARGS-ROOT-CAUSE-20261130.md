@@ -171,4 +171,18 @@ Validação local concluída antes de qualquer flash:
 Próximo refinamento: barras 4/5/6 dentro de `fdt.c` (após `efi_load_dtb()`,
 antes e depois de `efi_exit_boot_services()`).
 
+### v3 — barras dentro do `fdt.c`
+
+O patch `hawaii-fb-trace-v3.patch` repete o helper como `static` em cada
+arquivo (evita o duplicate symbol de `__efistub_alloc_primary_display` quando
+um símbolo global é compartilhado entre `zboot.o` e `fdt.o`) e acrescenta:
+
+- magenta (4) — depois de `efi_load_dtb()`, antes de usar o DTB;
+- ciano (5) — imediatamente antes de `efi_exit_boot_services()`;
+- branco (6) — imediatamente depois de `efi_exit_boot_services()` ter
+  retornado `EFI_SUCCESS`.
+
+Validação local: kernel `be73aadc…` 13/13 (`results/step8q.json`), imagem
+`e4d9287c…` 18/18 (`results/step8r.json`), ESP `a86fbff0…`.
+
 Nenhuma gravação em `boot_b`.
