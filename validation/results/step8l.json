@@ -1,0 +1,102 @@
+{
+  "gate": "ram-esp-bootimg-static",
+  "image": "/home/luan/unixnu/artifacts/cycles/20261130-pstore-production/production/boot-hawaii-avb.img",
+  "image_sha256": "6712c4a4f1e4b8a7cdb7560771693258f77b559b3c2fba326c00e470877fe5e7",
+  "checks": [
+    {
+      "name": "image_64mib",
+      "status": "PASS",
+      "evidence": "67108864"
+    },
+    {
+      "name": "boot_magic",
+      "status": "PASS",
+      "evidence": "b'ANDROID!'"
+    },
+    {
+      "name": "page_size_2048",
+      "status": "PASS",
+      "evidence": "2048"
+    },
+    {
+      "name": "kernel_region_size",
+      "status": "PASS",
+      "evidence": "25360384"
+    },
+    {
+      "name": "dtb_stock_location",
+      "status": "PASS",
+      "evidence": "offset=34756608 size=175466 magic=d7b7ab1e"
+    },
+    {
+      "name": "dtb_stock_sha256",
+      "status": "PASS",
+      "evidence": "3db8098fbe2b609c9f663d3fbfc7bcf2cadd146fd21f6c47da9364c7f1437fd8"
+    },
+    {
+      "name": "bootshim_arm64_magic",
+      "status": "PASS",
+      "evidence": "b'ARMd'"
+    },
+    {
+      "name": "wdt_int_clr_sequence",
+      "status": "PASS",
+      "evidence": "full unlock/CTRL/INT_CLR/lock/dsb sequence present"
+    },
+    {
+      "name": "esp_boot_sector_found",
+      "status": "PASS",
+      "evidence": "0x8008d0"
+    },
+    {
+      "name": "esp_carveout_16mib",
+      "status": "PASS",
+      "evidence": "16777216"
+    },
+    {
+      "name": "esp_fat16",
+      "status": "PASS",
+      "evidence": "b'FAT16   '"
+    },
+    {
+      "name": "esp_label",
+      "status": "PASS",
+      "evidence": "HAWAIIESP"
+    },
+    {
+      "name": "mdir_readable",
+      "status": "PASS",
+      "evidence": " Volume in drive : is HAWAIIESP  \n Volume Serial Number is 2026-1129\nDirectory for ::/\n\nHAWAII~1 TXT        54 2026-11-30   1:14  HAWAII-ESP.TXT\nIMAGE         13337088 2026-11-30   1:14  Image\nhawaii "
+    },
+    {
+      "name": "file_IMAGE_sha256",
+      "status": "PASS",
+      "evidence": "307430a87954bfdee3a58a1d712226072ba2c97caec13747b1152b0e3e29971f"
+    },
+    {
+      "name": "file_HAWAII~1.TXT_sha256",
+      "status": "PASS",
+      "evidence": "04dff88960c0ee6d7c34deafdeadc9d704fe0343035d739bdef9a3a534176df1"
+    },
+    {
+      "name": "file_HAWAII.DTB_sha256",
+      "status": "PASS",
+      "evidence": "0208a66734294f7d3457b11e978db3e229425f0eaac8574e9a84c1ee54d2139c"
+    },
+    {
+      "name": "startup_script",
+      "status": "PASS",
+      "evidence": "echo off\necho === FORCED-CMDLINE-RAMESP ===\nImage\npause"
+    },
+    {
+      "name": "avb_footer",
+      "status": "PASS",
+      "evidence": "AVBf footer present"
+    }
+  ],
+  "summary": {
+    "pass": 18,
+    "fail": 0,
+    "gate": "PASS"
+  }
+}

@@ -95,7 +95,21 @@ argumentos receba `dtb=`, `root=` e `console=`:
   depois da carga do DTB: realocação/`ExitBootServices`, boot do kernel ou
   userspace/rootfs na SD.
 
-Próximo diagnóstico: habilitar `CONFIG_PSTORE_CONSOLE=y` e
-`CONFIG_PSTORE_RAM=y` no kernel (o DTB já traz `ramoops@fff80000` com
-`console-size=0x8000`) e ler `/sys/fs/pstore` no Android após o ciclo.
+## Próximo diagnóstico — pstore (validado localmente, pronto para o ciclo)
+
+O DTB de produção já declara `ramoops@fff80000` (`console-size=0x8000`), e o
+kernel agora tem `CONFIG_PSTORE=y`, `CONFIG_PSTORE_CONSOLE=y` e
+`CONFIG_PSTORE_RAM=y`. Isso captura o console do kernel mesmo sem SSH/ECM.
+Atenção: se o EFI stub abortar **antes** de `ExitBootServices`, o pstore fica
+vazio — nesse caso a próxima instrumentação será no stub, não no kernel.
+
+- Kernel `307430a87954bfdee3a58a1d712226072ba2c97caec13747b1152b0e3e29971f`:
+  `test_forced_cmdline_boot.py` → **13/13** (`results/step8k.json`), com
+  `startup.nsh` sem argumentos, até `hawaii login:`.
+- Imagem de produção `6712c4a4f1e4b8a7cdb7560771693258f77b559b3c2fba326c00e470877fe5e7`:
+  `test_ram_esp_bootimg.py` → **18/18** (`results/step8l.json`), ESP
+  `b853c2af423cb099359352bcef167f21507a1fe7da1da78e4ecbdfd8bff744bb`.
+- Runner: `tools/hawaii_pstore_cycle.py` (ciclo único, lê `/sys/fs/pstore`
+  no Android antes da restauração final).
+
 Nenhuma gravação em `boot_b`.
