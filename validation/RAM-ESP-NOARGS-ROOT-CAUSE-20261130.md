@@ -236,4 +236,22 @@ descarta o risco de escrever no linear map antes de ele existir.
 Validação: kernel `2240beef…` 13/13 QEMU (`results/step8v.json`), imagem
 `76195c65…` 18/18 estático (`results/step8w.json`), ESP `c384963c…`.
 
+### Resultado do ciclo v5
+
+`20261130-021957-RAMESP-FBTRACE5`, imagem `76195c65…`: sem SSH em 300 s,
+pstore vazio, `reset_mode: (2)-(normal)`, `boot_b` intacto e slot `_b`
+restaurado. Foto `file_35.jpg`: barras 1 e 2 da coluna nova visíveis — kernel
+entrou em `setup_arch()` e passou por `setup_machine_fdt()`. Barras 3+ ficaram
+ambíguas por reflexo/wrap vertical.
+
+### v6 — `efi=novamap`
+
+Para testar diretamente o suspeito `SetVirtualAddressMap()`, a v6 repete a sonda
+v5 e acrescenta `efi=novamap` à cmdline embutida. O parâmetro é lido pelo
+próprio EFI stub (`efi-stub-helper.c`), que então retorna logo após
+`ExitBootServices` sem chamar `SetVirtualAddressMap()`.
+
+Validação: kernel `4411ab80…` 13/13 QEMU (`results/step8y.json`), imagem
+`fb2ea717…` 18/18 estático (`results/step8z.json`), ESP `eb631d00…`.
+
 Nenhuma gravação em `boot_b`.
