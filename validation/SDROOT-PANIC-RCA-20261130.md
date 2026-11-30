@@ -1,5 +1,11 @@
 # SD-root cycle 20261130-133152 — panic root cause and fix
 
+> **CORRECTED 2026-11-30:** the USB-gadget/configfs theory below was superseded
+> by the pstore `Call trace`, which points to the Unisoc UFS driver
+> (`ufshcd_ungate_work` → `ufs_sprd_hibern8_notify` → `complete` on a dangling
+> stack `struct completion`). See `SDROOT-PANIC-RCA-CORRECTED-20261130.md`.
+> The gadget-to-systemd change remains valid hygiene but is not the panic fix.
+
 ## Symptom
 
 Hardware cycle `20261130-133152-SDROOT-UBUNTU` wrote the SD-root image to

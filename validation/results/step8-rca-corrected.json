@@ -1,0 +1,23 @@
+{
+  "gate": "sdroot-hardware-panic-rca-corrected",
+  "timestamp": "2026-11-30T14:05:00Z",
+  "ok": true,
+  "device_written_this_step": false,
+  "supersedes": "40a8704 (USB-gadget hypothesis)",
+  "checks": [
+    {"name": "pstore_recovered_from_phone", "result": "PASS", "detail": "dmesg-ramoops-1, 54571 bytes"},
+    {"name": "panic_is_in_ufs_workqueue", "result": "PASS", "detail": "ufshcd_ungate_work -> ufs_sprd_hibern8_notify -> complete"},
+    {"name": "esr_is_iabt_not_data_abort", "result": "PASS", "detail": "0x86000005, pc=0x0"},
+    {"name": "dangling_pwm_async_done_identified", "result": "PASS", "detail": "ufshcd.c:7309-7312 timeout returns without clearing pointer"},
+    {"name": "matching_complete_call_identified", "result": "PASS", "detail": "ufs-sprd_qogirl6.c:806"},
+    {"name": "user_ideas_compared", "result": "PASS"},
+    {"name": "upstream_gadget_fix_rejected_as_wrong_trace", "result": "PASS"},
+    {"name": "android_fallback_still_healthy", "result": "PASS", "detail": "slot _b, boot_completed=1, boot_b=9af73f3d536c148a"}
+  ],
+  "sha256": {
+    "dmesg_ramoops_1": "850dc7a866c6b32f916bd092a638a7443cead3ab58d2e1a52aa58ede1143e850",
+    "dmesg_ramoops_0": "d225641237a2f764f81fbb9f7463fd87cdc81f40121255a7fd13ea9c3243b09e",
+    "console_ramoops_0": "9124559028237bbc1183b8f1b9378fa408b49cf20a3bc9e12298598b9e5a01f1"
+  },
+  "next": "patch 4 lines in ufshcd.c, rebuild, validate, commit, then one hardware cycle"
+}
