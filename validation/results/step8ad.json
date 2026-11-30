@@ -1,0 +1,76 @@
+{
+  "gate": "forced-cmdline-noargs-qemu",
+  "kernel_sha256": "5861788bab1b81fd2715f868f39ad73a0c39806908b58d03e98696d0d5f38d20",
+  "dtb_sha256": "0208a66734294f7d3457b11e978db3e229425f0eaac8574e9a84c1ee54d2139c",
+  "checks": [
+    {
+      "name": "kernel_exists",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/sd-ubuntu/kernel-ktrace7-out/Image.zboot"
+    },
+    {
+      "name": "kernel_sha256",
+      "status": "PASS",
+      "evidence": "5861788bab1b81fd2715f868f39ad73a0c39806908b58d03e98696d0d5f38d20"
+    },
+    {
+      "name": "forced_cmdline_embedded",
+      "status": "PASS",
+      "evidence": "PARTUUID=b7a9c1de present in image"
+    },
+    {
+      "name": "forced_dtb_embedded",
+      "status": "PASS",
+      "evidence": "hawaii.dtb name present in image"
+    },
+    {
+      "name": "esp_fat16",
+      "status": "PASS",
+      "evidence": "FAT16 marker"
+    },
+    {
+      "name": "startup_script_found",
+      "status": "PASS",
+      "evidence": "FSOpen startup.nsh"
+    },
+    {
+      "name": "kernel_loaded",
+      "status": "PASS",
+      "evidence": "UEFI LoadImage of \\Image"
+    },
+    {
+      "name": "dtb_from_builtin_cmdline",
+      "status": "FAIL",
+      "evidence": "kernel reports model/UEFI params from staged DTB"
+    },
+    {
+      "name": "linux_started",
+      "status": "FAIL",
+      "evidence": "kernel reached Linux version"
+    },
+    {
+      "name": "rootfs_mounted",
+      "status": "FAIL",
+      "evidence": "rootfs mounted"
+    },
+    {
+      "name": "systemd_started",
+      "status": "FAIL",
+      "evidence": "userspace started"
+    },
+    {
+      "name": "login_prompt",
+      "status": "FAIL",
+      "evidence": "Ubuntu login prompt"
+    },
+    {
+      "name": "no_panic",
+      "status": "PASS",
+      "evidence": "no panic/ASSERT"
+    }
+  ],
+  "summary": {
+    "pass": 8,
+    "fail": 5
+  }
+}
