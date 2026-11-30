@@ -185,4 +185,30 @@ um símbolo global é compartilhado entre `zboot.o` e `fdt.o`) e acrescenta:
 Validação local: kernel `be73aadc…` 13/13 (`results/step8q.json`), imagem
 `e4d9287c…` 18/18 (`results/step8r.json`), ESP `a86fbff0…`.
 
+### v4 — barras dentro do kernel
+
+Como a v3 provou que `ExitBootServices()` retornou sucesso, a v4 acrescenta
+`hawaii_ktrace_*()` em `arch/arm64/kernel/setup.c` e `init/main.c`:
+
+- 7 — depois de `paging_init()`;
+- 8 — depois de `bootmem_init()`;
+- 9 — fim de `setup_arch()`;
+- 10 — depois de `setup_arch()` em `start_kernel()`;
+- 11 — depois de `parse_early_param()`;
+- 12 — depois de `init_IRQ()`;
+- 13 — depois de `time_init()`;
+- 14 — depois de `console_init()`;
+- 15 — imediatamente antes de `rest_init()`.
+
+As barras do kernel ficam na coluna x≈600, separadas das do EFI (x≈660), com
+altura 30 px e espaçamento 50 px. O helper usa `phys_to_virt()` + `dc cvac` +
+`dsb sy`.
+
+O primeiro build da v4 falhou em QEMU (8/13) porque o helper foi inserido
+entre os atributos `__noreturn`/`__no_stack_protector` e `start_kernel()`,
+herdando `__noreturn`; corrigido o ponto de inserção, o kernel passou **13/13**
+(`results/step8s.json`, sem argumentos, até `hawaii login:`). Imagem de produção
+`f10ff84d1954b8b53e9e4f87a7d735f0f5d51319cbcd32125fd71a1badccd77a`: estático
+**18/18** (`results/step8t.json`), ESP `804382ce…`.
+
 Nenhuma gravação em `boot_b`.
