@@ -1,0 +1,128 @@
+# Diagnóstico do handoff do FDT — 2026-11-30
+
+Escopo: somente leitura de histórico/artefatos + build local de kernel de
+diagnóstico. Nenhum `dd`, `fastboot`, `set_active` ou reboot neste documento.
+O aparelho foi verificado ao final: `slot=_b`, `boot_completed=1`,
+`fallback_ok=true`, `boot_b=9af73f3d…`, `boot_a=d1e2fa6d…`.
+
+## 1. A foto prova que há exatamente UMA barra
+
+Analisando `/home/luan/bot_recebidos/file_38.jpg` (720×1280) por pixel:
+
+- 22 linhas coloridas contínuas, `y=358..379`, `x≈220..300`;
+- cor média `(217,128,136)` — vermelho após JPEG/alfa sobre fundo escuro;
+- nenhuma outra linha com saturação >55 em todo o hemisfério esquerdo.
+
+Ou seja: **barra 1 sim, barra 2 não**. Isso é conclusivo depois de minutos
+de tela parada, e corrige de vez a afirmação antiga de que a barra 2 aparecia.
+
+## 2. O que as barras 1 e 2 significam
+
+Do patch `hawaii-ktrace-v7.patch` (`arch/arm64/kernel/setup.c`):
+
+```
+early_fixmap_init();
+early_ioremap_init();
+hawaii_ktrace_setup(1);      <- vermelho, visto no hardware
+setup_machine_fdt(__fdt_pointer);
+hawaii_ktrace_setup(2);      <- verde, NUNCA visto no hardware
+```
+
+Logo a parada está **dentro de `setup_machine_fdt()`**.
+
+## 3. O loop infinito que explica a parada
+
+`arch/arm64/kernel/setup.c:170-208`:
+
+```c
+dt_virt = fixmap_remap_fdt(dt_phys, &size, PAGE_KERNEL);
+if (!early_init_dt_scan(dt_virt, dt_phys)) {
+    ...
+    while (true)
+        cpu_relax();          /* setup.c:195-196 */
+}
+```
+
+`early_init_dt_scan()` (`drivers/of/fdt.c:1248`) falha se
+`early_init_dt_verify()` falhar, que falha se:
+
+- `dt_virt == NULL`, ou
+- `fdt_check_header(dt_virt) != 0`.
+
+E `fixmap_remap_fdt()` (`arch/arm64/mm/fixmap.c:137-170`) devolve `NULL` se:
+
+- `dt_phys == 0` ou `dt_phys % MIN_FDT_ALIGN != 0`;
+- `fdt_magic(dt_virt) != FDT_MAGIC`;
+- `fdt_totalsize(dt_virt) > MAX_FDT_SIZE` (`SZ_2M`).
+
+É um `cpu_relax()` sem impressão de console — compatível com tela vermelha
+parada e nenhuma linha nova de log.
+
+## 4. Os DTBs em si estão íntegros
+
+| Artefato | sha256 | tamanho |
+|---|---|---|
+| DTB no ESP da imagem v7 (`0208a667…`) | `0208a66734294f7d3457b11e978db3e229425f0eaac8574e9a84c1ee54d2139c` | 43179 |
+| DTB em `esp-staging` (`0de068bc…`) | `0de068bcdb52f3ef3c0b0aa69a83f6ab75b2aca1547293da4ffbba4c883717ec` | 42989 |
+| `Image` no ESP da v7 | `5861788bab1b81fd2715f868f39ad73a0c39806908b58d03e98696d0d5f38d20` | 13337088 |
+
+- `dtc` parseia os dois DTBs (só warnings de `unit_address`).
+- Extraí o DTB do `hawaii-esp.img` com `mcopy`: sha idêntico ao payload.
+- O `Image` do ESP é **byte-a-byte igual** ao `kernel-ktrace7-out/Image.zboot`
+  usado nos testes QEMU. Portanto o hardware rodou exatamente o kernel testado.
+
+Conclusão: o dado do DTB não está corrompido no ESP. O que pode estar errado é
+o **ponteiro entregue ao kernel** (`__fdt_pointer`, vindo de x0/x21 via stub
+EFI) ou a cópia feita por `update_fdt()` em `drivers/firmware/efi/libstub/fdt.c`.
+
+## 5. QEMU NÃO reproduz a parada do hardware
+
+- Com `qemu-virt.dtb` (`method = "hvc"`, `arm,psci-1.0`): 13/13.
+- Com DTB hawaii (`method = "smc"`, `arm,psci-0.2`): 8/13; GDB com kernel
+  `nokaslr` parava em `psci_0_2_init()` → `get_set_conduit_method()` (SMC não
+  é servido pelo QEMU `virt`) — artefato de emulação.
+- Com DTB hawaii adaptado para `hvc` + kernel `nokaslr`: GDB bate em
+  `bar7` e `bar8`, mas o harness continua 8/13 e não imprime `Linux version`
+  (o `pr_notice` é bufferizado até `console_init()`).
+
+Ou seja: **o harness local chega muito mais longe que o hardware**. Ele não
+consegue validar a correção da parada do hardware; só serve para checar
+regressão. Não tratar 13/13 com hawaii DTB como prova de que o hardware vai
+subir.
+
+## 6. Kernel de diagnóstico em construção
+
+Patch: `/tmp/opencode/hawaii-fdtdiag/hawaii-fdtdiag-full.patch` (ktrace v7 +
+barras adicionais em `x=300`, slots 13–17):
+
+| Cor | slot | significado |
+|---|---|---|
+| azul | 13 | `dt_phys == 0` |
+| magenta | 13 | `dt_phys` desalinhado (`% 8`) |
+| ciano | 13 | ponteiro utilizável |
+| amarelo | 14 | `dt_phys > 4 GiB` |
+| vermelho | 15 | `early_init_dt_scan()` rejeitou o FDT |
+| verde | 16 | `early_init_dt_scan()` aceitou o FDT |
+| branco | 17 | aceito, mas sem `machine name` |
+
+Config de diagnóstico acrescenta `earlycon=pl011,0x9000000 initcall_debug`
+apenas para o QEMU — **não entra na imagem de produção**.
+
+Build: `/tmp/opencode/hawaii-fdtdiag/build_fdt_diag_kernel.sh`, saída em
+`/home/luan/unixnu/artifacts/sd-ubuntu/kernel-fdtdiag-out`.
+
+**Este kernel é diagnóstico, não é imagem pronta para flash.** Só após ler as
+barras na próxima cycle (com consentimento e gate de commit) é que se pode
+escrever a correção definitiva.
+
+## 7. Estado do aparelho (somente leitura, 04:0x UTC)
+
+`restore_b` disparado no servidor antigo foi cancelado pelo restart, sem
+resultado. Reconfirmado depois que o usuário reconectou:
+
+```
+online=true, rooted=true, slot=_b, boot_completed=1, fallback_ok=true
+boot_a=d1e2fa6de2df02855bf6b4e0bd7679ab648ecb005a9346bbe28b2b0e5054d7c0
+boot_b=9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce
+misc  =102fcdaf980cf3fde0ff3654532dd9bde8846f005052324a26aaad20bbf299c0
+```
