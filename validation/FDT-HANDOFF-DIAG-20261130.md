@@ -92,7 +92,7 @@ subir.
 
 ## 6. Kernel de diagnóstico em construção
 
-Patch: `/tmp/opencode/hawaii-fdtdiag/hawaii-fdtdiag-full.patch` (ktrace v7 +
+Patch: `/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/hawaii-fdtdiag-full.patch` (ktrace v7 +
 barras adicionais em `x=300`, slots 13–17):
 
 | Cor | slot | significado |
@@ -108,7 +108,7 @@ barras adicionais em `x=300`, slots 13–17):
 Config de diagnóstico acrescenta `earlycon=pl011,0x9000000 initcall_debug`
 apenas para o QEMU — **não entra na imagem de produção**.
 
-Build: `/tmp/opencode/hawaii-fdtdiag/build_fdt_diag_kernel.sh`, saída em
+Build: `/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/build_fdt_diag_kernel.sh`, saída em
 `/home/luan/unixnu/artifacts/sd-ubuntu/kernel-fdtdiag-out`.
 
 **Este kernel é diagnóstico, não é imagem pronta para flash.** Só após ler as
@@ -126,3 +126,18 @@ boot_a=d1e2fa6de2df02855bf6b4e0bd7679ab648ecb005a9346bbe28b2b0e5054d7c0
 boot_b=9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce
 misc  =102fcdaf980cf3fde0ff3654532dd9bde8846f005052324a26aaad20bbf299c0
 ```
+
+## 8. Correção de persistência (04:12 UTC)
+
+O usuário determinou explicitamente: **nunca usar `/tmp`**, porque desliga o
+PC e todo artefato ali desaparece. Isso já tinha custado o firmware/rootfs de
+QEMU e interrompido um job de teste. Todo o material desta investigação foi
+movido para `/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/`; o firmware e o
+rootfs agora são symlinks persistentes para os artefatos canônicos e os
+resultados QEMU ficam no mesmo diretório.
+
+Os harnesses `test_forced_cmdline_boot.py` e `test_ram_esp_bootimg.py` ganharam
+`--work-dir` com default `/home/luan/unixnu/artifacts/qemu-work`, de modo que
+`tempfile.TemporaryDirectory()` nunca mais use `/tmp`. `AGENTS.md` foi corrigido
+para remover a exceção antiga que dizia que `/tmp/opencode` era scratch
+aprovado.

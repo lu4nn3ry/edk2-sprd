@@ -36,7 +36,12 @@ def main():
     ap.add_argument("--results", required=True)
     ap.add_argument("--log-out", default=None, help="optional copy of the QEMU log")
     ap.add_argument("--timeout", type=int, default=75)
+    # Never use /tmp: the user powers the machine off and /tmp is lost.
+    ap.add_argument("--work-dir", default="/home/luan/unixnu/artifacts/qemu-work",
+                    help="persistent parent for temporary ESP/log files")
     args = ap.parse_args()
+    work_root = pathlib.Path(args.work_dir)
+    work_root.mkdir(parents=True, exist_ok=True)
 
     checks = []
 
@@ -55,7 +60,7 @@ def main():
           "hawaii.dtb name present in image" if b"hawaii.dtb" in blob
           else "dtb name not found")
 
-    with tempfile.TemporaryDirectory(prefix="forced-cmdline-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="forced-cmdline-", dir=str(work_root)) as tmp:
         tmp = pathlib.Path(tmp)
         payload = tmp / "payload"
         payload.mkdir()

@@ -50,7 +50,12 @@ def main() -> int:
     ap.add_argument('--file-sha', action='append', default=[],
                     metavar='NAME=SHA256',
                     help='override the expected hash of one ESP file')
+    # Never use /tmp: the user powers the machine off and /tmp is lost.
+    ap.add_argument('--work-dir', type=pathlib.Path,
+                    default=pathlib.Path('/home/luan/unixnu/artifacts/qemu-work'),
+                    help='persistent parent for temporary ESP files')
     args = ap.parse_args()
+    args.work_dir.mkdir(parents=True, exist_ok=True)
     expected_files = dict(EXPECTED_FILES)
     for item in args.file_sha:
         name, value = item.split('=', 1)
@@ -98,7 +103,7 @@ def main() -> int:
         check('esp_carveout_16mib', len(esp) == ESP_SIZE, str(len(esp)))
         check('esp_fat16', esp[0x36:0x3e] == b'FAT16   ', repr(esp[0x36:0x3e]))
         check('esp_label', b'HAWAIIESP' in esp[:0x100], 'HAWAIIESP')
-        with tempfile.TemporaryDirectory(prefix='ram-esp-check-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='ram-esp-check-', dir=str(args.work_dir)) as tmp:
             path = pathlib.Path(tmp) / 'esp.img'
             path.write_bytes(esp)
             listing = subprocess.run(['mdir', '-i', str(path), '::'],
