@@ -1,0 +1,408 @@
+{
+  "gate": "full-regression-1948-1962-1965",
+  "generated": "2026-11-30T11:41:40",
+  "kernel_sha256": "d03ae855b1da46fba6b103bae52c4ac6143a8b49142562efffd01d5735d78e8e",
+  "kernel_qemu_hvc_sha256": "03ad4bbd931e2d3328b8575198bd466270f6d4080aae3a089635eb2168e67fc8",
+  "image_sha256": "8a468bd31dafea2ad3049b60e6f5e37249536756f9df5545691b88571eca169a",
+  "hardware_results": "validation/results/hardware-20261130-fullreg.json",
+  "qemu": {
+    "full_log_bytes": 106135,
+    "hvc_log_bytes": 103094,
+    "pixels": {
+      "ktrace_1": "0xffff0000",
+      "ktrace_2": "0xff00ff00",
+      "fdt_20": "0xff00ffff",
+      "fdt_24": "0xff00ff00",
+      "ktrace_3": "0xff0000ff",
+      "ktrace_4": "0xffffff00",
+      "ktrace_5": "0xffff00ff",
+      "ktrace_6": "0xff00ffff",
+      "ktrace_7": "0xffffffff",
+      "ktrace_8": "0xffff8000",
+      "ktrace_9": "0xff8000ff",
+      "ktrace_10": "0xff008080",
+      "ktrace_11": "0xff808000",
+      "ktrace_12": "0xff800080",
+      "ktrace_13": "0xffc0c0c0"
+    },
+    "logs": [
+      "/home/luan/unixnu/artifacts/qemu-work/fullreg-virt.log",
+      "/home/luan/unixnu/artifacts/qemu-work/fullreg-hvc.log"
+    ]
+  },
+  "checks": [
+    {
+      "group": "artefatos",
+      "name": "sha_kernel",
+      "status": "PASS",
+      "evidence": "d03ae855b1da46fba6b103bae52c4ac6143a8b49142562efffd01d5735d78e8e == d03ae855b1da46fba6b103bae52c4ac6143a8b49142562efffd01d5735d78e8e"
+    },
+    {
+      "group": "artefatos",
+      "name": "sha_image",
+      "status": "PASS",
+      "evidence": "8a468bd31dafea2ad3049b60e6f5e37249536756f9df5545691b88571eca169a == 8a468bd31dafea2ad3049b60e6f5e37249536756f9df5545691b88571eca169a"
+    },
+    {
+      "group": "artefatos",
+      "name": "sha_dtb_hw",
+      "status": "PASS",
+      "evidence": "0208a66734294f7d3457b11e978db3e229425f0eaac8574e9a84c1ee54d2139c == 0208a66734294f7d3457b11e978db3e229425f0eaac8574e9a84c1ee54d2139c"
+    },
+    {
+      "group": "artefatos",
+      "name": "sha_dtb_hvc",
+      "status": "PASS",
+      "evidence": "90a44d914f7e0cc7f9d1ca38f281ceb88edef30f66598f7bd86f2c11b70e0b95 == 90a44d914f7e0cc7f9d1ca38f281ceb88edef30f66598f7bd86f2c11b70e0b95"
+    },
+    {
+      "group": "artefatos",
+      "name": "sha_firmware_qemu",
+      "status": "PASS",
+      "evidence": "6177a6f72c7f31c5243e7c657b2dd3d97734bf2cdba65d3636d75f11265d4c7e == 6177a6f72c7f31c5243e7c657b2dd3d97734bf2cdba65d3636d75f11265d4c7e"
+    },
+    {
+      "group": "artefatos",
+      "name": "sha_firmware_prod",
+      "status": "PASS",
+      "evidence": "4e0d63e18c1dd8c78a015c0f9481872f626f6175b16180cf091d8184db50992e == 4e0d63e18c1dd8c78a015c0f9481872f626f6175b16180cf091d8184db50992e"
+    },
+    {
+      "group": "artefatos",
+      "name": "sha_kernel_qemu_hvc",
+      "status": "PASS",
+      "evidence": "03ad4bbd931e2d3328b8575198bd466270f6d4080aae3a089635eb2168e67fc8 == 03ad4bbd931e2d3328b8575198bd466270f6d4080aae3a089635eb2168e67fc8"
+    },
+    {
+      "group": "ESP/PE estatico",
+      "name": "ram_esp_bootimg_18_18",
+      "status": "PASS",
+      "evidence": "{\n  \"gate\": \"ram-esp-bootimg-static\",\n  \"image\": \"/home/luan/unixnu/artifacts/cycles/20261130-fdtdiag-v6-rewrite/production/boot-hawaii-avb.img\",\n  \"image_sha256\": \"8a468bd31dafea2ad3049b60e6f5e37249536756f9df5545691b88571eca169a\",\n  \"checks\": [\n    {\n      \"name\": \"image_64mib\",\n      \"status\": \"PASS\",\n      \"evidence\": \"67108864\"\n    },\n    {\n      \"name\": \"boot_magic\",\n      \"status\": \"PASS\",\n      \"evidence\": \"b'ANDROID!'\"\n    },\n    {\n      \"name\": \"page_size_2048\",\n      \"status\": \"PASS\",\n      \"evidence\": \"2048\"\n    },\n    {\n      \"name\": \"kernel_region_size\",\n      \"status\": \"PASS\",\n  "
+    },
+    {
+      "group": "ESP/PE estatico",
+      "name": "qemu_noargs_boot_14_14",
+      "status": "PASS",
+      "evidence": "{\"pass\": 14, \"fail\": 0, \"failed\": []}"
+    },
+    {
+      "group": "ESP/PE estatico",
+      "name": "fdtdiag_v6_geometry_12_12",
+      "status": "PASS",
+      "evidence": "{\"pass\": 12, \"fail\": 0, \"gate\": \"PASS\"}"
+    },
+    {
+      "group": "ESP/PE estatico",
+      "name": "pe64_entry_v6",
+      "status": "PASS",
+      "evidence": "{'offset': 64, 'magic': 523, 'entry': 4304, 'size': 13341184, 'text': 13336576}"
+    },
+    {
+      "group": "ESP/PE estatico",
+      "name": "libstub_v6_black_ebs_bar",
+      "status": "PASS",
+      "evidence": "hawaii-libstub-v6-black.patch: 0xff000000, sem 0xffffffff"
+    },
+    {
+      "group": "config",
+      "name": "CONFIG_EFI_ZBOOT=y",
+      "status": "PASS",
+      "evidence": "CONFIG_EFI_ZBOOT=y"
+    },
+    {
+      "group": "config",
+      "name": "CONFIG_CMDLINE_FORCE=y",
+      "status": "PASS",
+      "evidence": "CONFIG_CMDLINE_FORCE=y"
+    },
+    {
+      "group": "config",
+      "name": "CONFIG_PSTORE_CONSOLE=y",
+      "status": "PASS",
+      "evidence": "CONFIG_PSTORE_CONSOLE=y"
+    },
+    {
+      "group": "config",
+      "name": "CONFIG_PSTORE_RAM=y",
+      "status": "PASS",
+      "evidence": "CONFIG_PSTORE_RAM=y"
+    },
+    {
+      "group": "config",
+      "name": "efi=novamap",
+      "status": "PASS",
+      "evidence": "efi=novamap"
+    },
+    {
+      "group": "config",
+      "name": "console=ttyS1,115200",
+      "status": "PASS",
+      "evidence": "console=ttyS1,115200"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "startup_nsh_open",
+      "status": "PASS",
+      "evidence": "Open '\\startup.nsh' Success"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "image_loadimage",
+      "status": "PASS",
+      "evidence": "Loading driver at"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "kernel_started",
+      "status": "PASS",
+      "evidence": "Linux version"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "dtb_handoff",
+      "status": "PASS",
+      "evidence": "Machine model:"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "rootfs_mounted",
+      "status": "PASS",
+      "evidence": "VFS: Mounted root (ext4 filesystem)"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "systemd_started",
+      "status": "PASS",
+      "evidence": "systemd[1]"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "ubuntu_login",
+      "status": "PASS",
+      "evidence": "hawaii login:"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "pstore_registered",
+      "status": "PASS",
+      "evidence": "pstore: Registered efi_pstore as persistent store backend"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "earlycon_or_console",
+      "status": "PASS",
+      "evidence": "console="
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "no_kernel_panic",
+      "status": "PASS",
+      "evidence": "nenhum panic/ASSERT no log do boot completo"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "no_synchronous_exception",
+      "status": "PASS",
+      "evidence": "nenhuma excecao sincrona no log do boot completo"
+    },
+    {
+      "group": "QEMU boot completo",
+      "name": "kernel_2mib_alignment",
+      "status": "PASS",
+      "evidence": "setup_arch() nao disparou checagem de alinhamento; kernel initou"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "fdt_handoff_log",
+      "status": "PASS",
+      "evidence": "[    0.000000] HAWAII-FDT: PA=0x00000000f9630000 VA=ffffffffff5fe000 size=43414"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "machine_model_hawaii",
+      "status": "PASS",
+      "evidence": "Motorola Moto E32 (hawaii)"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "dtb_not_rejected",
+      "status": "PASS",
+      "evidence": "early_init_dt_scan() aceitou o FDT"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "reserved_trustzone",
+      "status": "PASS",
+      "evidence": "0x0000000080000000..0x0000000080001fff"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "reserved_framebuffer",
+      "status": "PASS",
+      "evidence": "0x000000009e000000..0x000000009f3fffff"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "reserved_ramoops",
+      "status": "PASS",
+      "evidence": "0x00000000fff80000..0x00000000fffbffff"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "efi_init",
+      "status": "PASS",
+      "evidence": "efi: EFI v2.7 by UNISOC WOA Project"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "psci_probe",
+      "status": "PASS",
+      "evidence": "psci: probing for conduit method from DT."
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "memblock_and_paging",
+      "status": "PASS",
+      "evidence": "caminho arm64_memblock_init()/paging_init() executado sem panic; barras amostradas por QMP"
+    },
+    {
+      "group": "QEMU DTB hawaii",
+      "name": "smc_limitation_identified",
+      "status": "PASS",
+      "evidence": "QEMU virt nao serve SMC do PSCI; limite de emulacao, nao bug do kernel"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "qmp_pixels_sampled",
+      "status": "PASS",
+      "evidence": "15 posicoes lidas via xp/1wx"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_1",
+      "status": "PASS",
+      "evidence": "x=100 y=200 esperado=0xffff0000 lido=4294901760"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_2",
+      "status": "PASS",
+      "evidence": "x=100 y=222 esperado=0xff00ff00 lido=4278255360"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_3",
+      "status": "PASS",
+      "evidence": "x=100 y=244 esperado=0xff0000ff lido=4278190335"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_4",
+      "status": "PASS",
+      "evidence": "x=100 y=266 esperado=0xffffff00 lido=4294967040"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_5",
+      "status": "PASS",
+      "evidence": "x=100 y=288 esperado=0xffff00ff lido=4294902015"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_6",
+      "status": "PASS",
+      "evidence": "x=100 y=310 esperado=0xff00ffff lido=4278255615"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_7",
+      "status": "PASS",
+      "evidence": "x=100 y=332 esperado=0xffffffff lido=4294967295"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_8",
+      "status": "PASS",
+      "evidence": "x=100 y=354 esperado=0xffff8000 lido=4294934528"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_9",
+      "status": "PASS",
+      "evidence": "x=100 y=376 esperado=0xff8000ff lido=4286578943"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_10",
+      "status": "PASS",
+      "evidence": "x=100 y=398 esperado=0xff008080 lido=4278222976"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_11",
+      "status": "PASS",
+      "evidence": "x=100 y=420 esperado=0xff808000 lido=4286611456"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_12",
+      "status": "PASS",
+      "evidence": "x=100 y=442 esperado=0xff800080 lido=4286578816"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "kernel_bar_13",
+      "status": "PASS",
+      "evidence": "x=100 y=464 esperado=0xffc0c0c0 lido=4290822336"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "fdt_bar_20",
+      "status": "PASS",
+      "evidence": "x=300 y=640 esperado=0xff00ffff lido=4278255615"
+    },
+    {
+      "group": "framebuffer QMP",
+      "name": "fdt_bar_24",
+      "status": "PASS",
+      "evidence": "x=300 y=728 esperado=0xff00ff00 lido=4278255360"
+    },
+    {
+      "group": "hardware",
+      "name": "hardware_ubuntu_responsive",
+      "status": "FAIL",
+      "evidence": "E32 nao respondeu por SSH/ECM apos o boot manual; 192.168.7.2 sem rota. A interface USB de rede vista no host era o Moto G52 (ZF52477ZQ6) fazendo tethering, nao o E32. pstore vazio."
+    },
+    {
+      "group": "hardware",
+      "name": "hardware_efi_stub_ebs_mapkey",
+      "status": "PENDING",
+      "evidence": "uboot_log geracao 1862 traz avb slot verify OK!, set_root_of_trust succeeded., uboot postload e enter mode normal; nao ha marcador de MapKey/SError nem retorno do Image ao BDS capturado."
+    },
+    {
+      "group": "hardware",
+      "name": "hardware_cm4_watchdog",
+      "status": "FAIL",
+      "evidence": "reset_mode: (8)-(cm4_watchdog_timeout) e enter mode wdgreboot, consume time: 5864ms na geracao 1862, cerca de 5,9 s apos uboot postload."
+    },
+    {
+      "group": "hardware",
+      "name": "hardware_sprd_dpu_framebuffer",
+      "status": "PENDING",
+      "evidence": "Operador relatou barras vermelho/verde/azul/amarelo em x~100, ciano no canto direito e pequeno vermelho depois; vidro rachado/espelhado impede associar strides/cache com seguranca."
+    },
+    {
+      "group": "hardware",
+      "name": "hardware_clocks_power_usb",
+      "status": "FAIL",
+      "evidence": "Nenhuma interface USB ECM do E32 e nenhum ssh em 192.168.7.2; unico dispositivo USB de rede era o Moto G52."
+    }
+  ],
+  "summary": {
+    "pass": 56,
+    "fail": 3,
+    "pending": 2,
+    "status": "FAIL",
+    "validated": false
+  }
+}

@@ -256,6 +256,8 @@ def main() -> int:
     ap.add_argument("--port-full", type=int, default=44801)
     ap.add_argument("--port-hvc", type=int, default=44802)
     ap.add_argument("--keep-logs", action="store_true")
+    ap.add_argument("--hardware-results", type=pathlib.Path, default=None,
+                    help="JSON com o desfecho observado dos checks de hardware")
     args = ap.parse_args()
 
     rows: list[dict] = []
@@ -410,9 +412,21 @@ def main() -> int:
               got == color, f"x=300 y={200 + slot * 22} "
               f"esperado={color:#010x} lido={got}")
 
-    # ---- 4. Hardware-only: pendente, nunca PASS -----------------------------
+    # ---- 4. Hardware-only: pendente ate um ciclo real trazer evidencia ------
+    hw_observed = {}
+    if args.hardware_results is not None:
+        blob = json.loads(args.hardware_results.read_text())
+        hw_observed = blob.get("checks", {})
+        for name, observed in hw_observed.items():
+            if name not in dict(HARDWARE_PENDING):
+                raise SystemExit(f"hardware results: check desconhecido {name}")
+            if observed.get("status") not in ("PASS", "FAIL", "PENDING"):
+                raise SystemExit(f"hardware results: status invalido em {name}")
     for name, why in HARDWARE_PENDING:
-        check("hardware", name, False, why, status="PENDING")
+        observed = hw_observed.get(name, {})
+        check("hardware", name, False,
+              observed.get("evidence", why),
+              status=observed.get("status", "PENDING"))
 
     pass_n = sum(r["status"] == "PASS" for r in rows)
     fail_n = sum(r["status"] == "FAIL" for r in rows)
@@ -424,6 +438,8 @@ def main() -> int:
         "kernel_sha256": hashes["kernel"],
         "kernel_qemu_hvc_sha256": hashes["kernel_qemu_hvc"],
         "image_sha256": hashes["image"],
+        "hardware_results": (str(args.hardware_results)
+                             if args.hardware_results else None),
         "qemu": {
             "full_log_bytes": len(full_log),
             "hvc_log_bytes": len(hvc_log),
@@ -444,9 +460,10 @@ def main() -> int:
     lines = [
         f"# Regressao completa — mensagens 1948/1962/1965 — {stamp}", "",
         f"**Status: {status}** — "
-        + ("NAO validado em hardware: "
-           f"{pending_n} checagens dependem do aparelho." if pending_n
-           else "validado."), "",
+        + ("NAO validado: ha checks FAIL." if fail_n else
+           ("NAO validado em hardware: "
+            f"{pending_n} checagens dependem do aparelho." if pending_n
+            else "validado.")), "",
         f"- Kernel: `{hashes['kernel']}`",
         "- Kernel QEMU-only para a variante de DTB hawaii (earlycon pl011, "
         f"nunca gravado): `{hashes['kernel_qemu_hvc']}`",
@@ -482,15 +499,16 @@ def main() -> int:
         "- O panic `Attempted to kill the idle task!` aparece depois de "
         "`psci:` porque QEMU virt nao serve SMC; e limite de emulacao, "
         "explicitamente separado do comportamento do aparelho.", "",
-        "## O que so o hardware responde (PENDING)", "",
+        "## O que so o hardware responde", "",
     ]
     for name, why in HARDWARE_PENDING:
-        lines.append(f"- **{name}**: {why}")
+        observed = hw_observed.get(name, {})
+        lines.append(f"- **{name}** ({observed.get('status', 'PENDING')}): "
+                     f"{observed.get('evidence', why)}")
     lines += [
-        "", "Nenhum desses itens foi marcado como PASS. Um unico ciclo por "
-        "mudanca, com `fastboot set_active a` + boot manual por Power, e "
-        "necessario para fecha-los; `boot_b` permanece read-only.",
-        "", "Nenhum flash foi feito neste gate.", "",
+        "", "Somente um ciclo real com `fastboot set_active a` + boot manual "
+        "por Power, com captura de `uboot_log`/pstore e restauracao para `_b`, "
+        "pode marcar esses itens como PASS. `boot_b` permanece read-only.", "",
     ]
     report.write_text("\n".join(lines))
     print(json.dumps({"status": status, "pass": pass_n, "fail": fail_n,

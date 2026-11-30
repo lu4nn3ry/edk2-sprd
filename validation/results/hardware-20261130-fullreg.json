@@ -1,0 +1,34 @@
+{
+  "cycle": "20261130-fullreg-fdtdiag-v6-rewrite",
+  "selector": "fastboot set_active a + manual Power; recovery fastboot set_active b + manual Power",
+  "image_sha256": "8a468bd31dafea2ad3049b60e6f5e37249536756f9df5545691b88571eca169a",
+  "boot_a_before": "8447513694a6fb813110bc41bd0bd040ff8c16b222de6709ee5836f26f20ec78",
+  "boot_a_after": "8a468bd31dafea2ad3049b60e6f5e37249536756f9df5545691b88571eca169a",
+  "boot_b": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce",
+  "uboot_log_sha256": "30daf375ddd1f450d273a19a69904440dc242303df29ec9f720a08248b9cdec0",
+  "uboot_log_generation": 1862,
+  "uboot_log_slot": 4,
+  "pstore_files": 0,
+  "checks": {
+    "hardware_ubuntu_responsive": {
+      "status": "FAIL",
+      "evidence": "E32 nao respondeu por SSH/ECM apos o boot manual; 192.168.7.2 sem rota. A interface USB de rede vista no host era o Moto G52 (ZF52477ZQ6) fazendo tethering, nao o E32. pstore vazio."
+    },
+    "hardware_efi_stub_ebs_mapkey": {
+      "status": "PENDING",
+      "evidence": "uboot_log geracao 1862 traz avb slot verify OK!, set_root_of_trust succeeded., uboot postload e enter mode normal; nao ha marcador de MapKey/SError nem retorno do Image ao BDS capturado."
+    },
+    "hardware_cm4_watchdog": {
+      "status": "FAIL",
+      "evidence": "reset_mode: (8)-(cm4_watchdog_timeout) e enter mode wdgreboot, consume time: 5864ms na geracao 1862, cerca de 5,9 s apos uboot postload."
+    },
+    "hardware_sprd_dpu_framebuffer": {
+      "status": "PENDING",
+      "evidence": "Operador relatou barras vermelho/verde/azul/amarelo em x~100, ciano no canto direito e pequeno vermelho depois; vidro rachado/espelhado impede associar strides/cache com seguranca."
+    },
+    "hardware_clocks_power_usb": {
+      "status": "FAIL",
+      "evidence": "Nenhuma interface USB ECM do E32 e nenhum ssh em 192.168.7.2; unico dispositivo USB de rede era o Moto G52."
+    }
+  }
+}
