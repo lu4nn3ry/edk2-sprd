@@ -1,0 +1,17 @@
+{
+  "gate": "ram-esp-hardware-cycle",
+  "cycle": "20261130-002751-RAMESP-KERNEL-UBUNTU",
+  "image_sha256": "d859089f98bd4acea65d541449e6d392b4284eef27558a760382f0dc204038d0",
+  "checks": [
+    {"name": "image_written_to_boot_a", "status": "PASS", "evidence": "sha256 d859089f… confirmed after dd"},
+    {"name": "boot_b_intact", "status": "PASS", "evidence": "9af73f3d… before and after"},
+    {"name": "set_active_a", "status": "PASS", "evidence": "fastboot set_active a OKAY"},
+    {"name": "ram_esp_kernel_loaded_on_hardware", "status": "PASS", "evidence": "photo: image at 0xF7F69000, size 0xC85400 (~13 MB), from FAT16 RAM ESP"},
+    {"name": "efi_stub_error_identified", "status": "FAIL", "evidence": "error scrolled off screen; top line is Defer3rdPartyImageLoad INFO about EndOfDxe, not a stub error"},
+    {"name": "ubuntu_ssh", "status": "FAIL", "evidence": "no answer in 300 s"},
+    {"name": "usb_ecm", "status": "FAIL", "evidence": "no USB interface in 300 s"},
+    {"name": "fallback_restored", "status": "PASS", "evidence": "slot _b, boot_completed=1, boot_b 9af73f3d…, BROM misc CRC VALID"},
+    {"name": "watchdog_open", "status": "FAIL", "evidence": "gen 1833 raw=0x9 reset_mode=(8)-cm4_watchdog_timeout, wdgreboot 5524 ms"}
+  ],
+  "summary": {"pass": 5, "fail": 4, "gate": "FAIL"}
+}

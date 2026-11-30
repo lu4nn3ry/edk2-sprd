@@ -45,8 +45,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--image', type=pathlib.Path, required=True)
     ap.add_argument('--results', type=pathlib.Path)
+    ap.add_argument('--startup-file', type=pathlib.Path, default=None,
+                    help='expected startup.nsh (defaults to the production script)')
     args = ap.parse_args()
     data = args.image.read_bytes()
+    expected_startup = (args.startup_file.read_text() if args.startup_file
+                        else STARTUP)
     checks: list[dict] = []
 
     def check(name: str, ok: bool, evidence: str = '') -> None:
@@ -102,12 +106,13 @@ def main() -> int:
                 check(f'file_{name}_sha256', got == expected, got)
             startup = subprocess.run(['mtype', '-i', str(path), '::/startup.nsh'],
                                      capture_output=True, text=True)
-            check('startup_cmdline',
-                  startup.returncode == 0 and STARTUP in startup.stdout,
-                  startup.stdout.strip()[:200])
+            check('startup_script',
+                  startup.returncode == 0 and
+                  startup.stdout.strip() == expected_startup.strip(),
+                  startup.stdout.strip()[:300])
 
     check('avb_footer', data[-len(AVB_FOOTER_MAGIC):] == AVB_FOOTER_MAGIC or
-          AVB_FOOTER_MAGIC in data[-4096:], 'AVB0 footer present')
+          AVB_FOOTER_MAGIC in data[-4096:], 'AVBf footer present')
 
     passed = sum(c['status'] == 'PASS' for c in checks)
     result = {
