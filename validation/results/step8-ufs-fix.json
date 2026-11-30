@@ -1,0 +1,27 @@
+{
+  "gate": "SD-root UFS timeout fix — local build and image validation",
+  "utc": "2026-11-30T14:39:23Z",
+  "status": "PASS_LOCAL",
+  "device_access": "read-only pre-check",
+  "checks_total": 20,
+  "checks_passed": 20,
+  "change": "drivers/scsi/ufs/ufshcd.c: clear pwm_async_done/hs_async_done and ioctl_cmd on ioctl timeout (7 lines, 2 hunks)",
+  "artifacts": {
+    "kernel_sha256": "ed66fcd1f791dd2965e1bef7c84164ad48b408d391fca11913488cdb4244a1ca",
+    "kernel_payload_sha256": "310389e83fce3f0b468a31f74e32a0266eed9beaa748cb10f919c7a511947c0a",
+    "initrd_sha256": "47c609e8285c0c36490180ebfc76172af7b2cbccbd8d9b926b41f165bcf96f81",
+    "image_sha256": "2d454579d5df10c01509aca93ec4648d39c5c1fc2c9affbcfcb771a6c07f2dab",
+    "image_size": 67108864,
+    "cmdline": "console=ttyS1,115200n8 buildvariant=user console=tty0 androidboot.hardware=hawaii"
+  },
+  "device_precheck": {
+    "online": true,
+    "rooted": true,
+    "slot": "_b",
+    "boot_completed": "1",
+    "boot_a": "541b183fff01cb5946e7ef78ceabf74fe55dd354118a28f11993659c3481f0ed",
+    "boot_b": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce",
+    "fallback_ok": true
+  },
+  "hardware_gate": "PENDING — closes only on real SSH from 192.168.2.15"
+}
