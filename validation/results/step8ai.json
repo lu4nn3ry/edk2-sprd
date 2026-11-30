@@ -1,0 +1,91 @@
+{
+  "gate": "libstub-v6-black-geometry",
+  "kernel_sha256": "195b9c9c37bd559883ecc47764be3e760a1499f2ea3e404086ad2e285b9e3e6f",
+  "image_sha256": "8447513694a6fb813110bc41bd0bd040ff8c16b222de6709ee5836f26f20ec78",
+  "checks": [
+    {
+      "name": "kernel_exists",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/artifacts/sd-ubuntu/kernel-v7-libstub-black-out/Image.zboot"
+    },
+    {
+      "name": "kernel_sha256",
+      "status": "PASS",
+      "evidence": "195b9c9c37bd559883ecc47764be3e760a1499f2ea3e404086ad2e285b9e3e6f"
+    },
+    {
+      "name": "pe_layout",
+      "status": "PASS",
+      "evidence": "PE@0x40 magic=0x20b"
+    },
+    {
+      "name": "v6_image_size",
+      "status": "PASS",
+      "evidence": "size=0xcb9200 expected=0xcb9200"
+    },
+    {
+      "name": "v6_entry_point",
+      "status": "PASS",
+      "evidence": "entry=0x10d0 expected=0x10d0"
+    },
+    {
+      "name": "v6_text_section",
+      "status": "PASS",
+      "evidence": ".text size=13336576 expected=0xcb8000"
+    },
+    {
+      "name": "v7_kernel_bars_kept",
+      "status": "PASS",
+      "evidence": "kernel is not the smaller v7-only layout"
+    },
+    {
+      "name": "libstub_patch_exists",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/edk2-sprd/validation/patches/hawaii-libstub-v6-black.patch"
+    },
+    {
+      "name": "libstub_patch_files",
+      "status": "PASS",
+      "evidence": "['drivers/firmware/efi/libstub/fdt.c', 'drivers/firmware/efi/libstub/zboot.c']"
+    },
+    {
+      "name": "black_ebs_bar",
+      "status": "PASS",
+      "evidence": "black bars=2, white bars=0"
+    },
+    {
+      "name": "build_script_exists",
+      "status": "PASS",
+      "evidence": "/home/luan/unixnu/edk2-sprd/tools/build_v7_libstub_black_kernel.sh"
+    },
+    {
+      "name": "build_applies_libstub_patch",
+      "status": "PASS",
+      "evidence": "v7 kernel + v6 libstub"
+    },
+    {
+      "name": "build_cleans_libstub",
+      "status": "PASS",
+      "evidence": "pinned kernel tree restored after build"
+    },
+    {
+      "name": "qemu_noargs_14_14",
+      "status": "PASS",
+      "evidence": "{'pass': 14, 'fail': 0}"
+    },
+    {
+      "name": "production_static_18_18",
+      "status": "PASS",
+      "evidence": "{'pass': 18, 'fail': 0, 'gate': 'PASS'}"
+    },
+    {
+      "name": "production_kernel_in_esp",
+      "status": "PASS",
+      "evidence": "195b9c9c37bd559883ecc47764be3e760a1499f2ea3e404086ad2e285b9e3e6f"
+    }
+  ],
+  "summary": {
+    "pass": 16,
+    "fail": 0
+  }
+}

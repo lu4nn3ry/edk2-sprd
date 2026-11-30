@@ -1,0 +1,131 @@
+diff --git a/drivers/firmware/efi/libstub/fdt.c b/drivers/firmware/efi/libstub/fdt.c
+index 23b3543d3..d1ef29b73 100644
+--- a/drivers/firmware/efi/libstub/fdt.c
++++ b/drivers/firmware/efi/libstub/fdt.c
+@@ -13,6 +13,34 @@
+ 
+ #include "efistub.h"
+ 
++/* Diagnostic-only progress bars on the hawaii framebuffer (BGRA8888).
++ * The production DebugLib is FrameBufferSerialPortLib, so raw pixel writes
++ * are visible on the phone screen without ConOut or any file protocol.
++ */
++#define HAWAII_FB_TRACE_BASE 0x9e000000UL
++#define HAWAII_FB_TRACE_STRIDE_PX 720UL
++
++static void hawaii_fb_trace_fdt(unsigned int stage)
++{
++	volatile u32 *bar, *p;
++	u32 color;
++	unsigned int x, y;
++
++	if (stage > 6)
++		return;
++	color = (u32[]){0xffff0000, 0xff00ff00, 0xff0000ff, 0xffffff00,
++			0xffff00ff, 0xff00ffff, 0xff000000}[stage];
++	bar = (volatile u32 *)(HAWAII_FB_TRACE_BASE +
++			       (200UL + stage * 150UL) * HAWAII_FB_TRACE_STRIDE_PX * 4UL +
++			       660UL * 4UL);
++	for (y = 0; y < 100; y++)
++		for (x = 0; x < 60; x++)
++			bar[y * HAWAII_FB_TRACE_STRIDE_PX + x] = color;
++	for (p = bar; p < bar + 100 * HAWAII_FB_TRACE_STRIDE_PX + 60; p += 16)
++		asm volatile("dc cvac, %0" : : "r"((unsigned long)p) : "memory");
++	asm volatile("dsb sy" : : : "memory");
++}
++
+ #define EFI_DT_ADDR_CELLS_DEFAULT 2
+ #define EFI_DT_SIZE_CELLS_DEFAULT 2
+ 
+@@ -259,6 +287,8 @@ efi_status_t allocate_new_fdt_and_exit_boot(void *handle,
+ 		}
+ 	}
+ 
++	hawaii_fb_trace_fdt(4);
++
+ 	if (fdt_addr) {
+ 		efi_info("Using DTB from command line\n");
+ 	} else {
+@@ -289,9 +319,11 @@ efi_status_t allocate_new_fdt_and_exit_boot(void *handle,
+ 
+ 	priv.new_fdt_addr = (void *)*new_fdt_addr;
+ 
++	hawaii_fb_trace_fdt(5);
+ 	status = efi_exit_boot_services(handle, &priv, exit_boot_func);
+ 
+ 	if (status == EFI_SUCCESS) {
++		hawaii_fb_trace_fdt(6);
+ 		efi_set_virtual_address_map_t *svam;
+ 
+ 		if (efi_novamap)
+diff --git a/drivers/firmware/efi/libstub/zboot.c b/drivers/firmware/efi/libstub/zboot.c
+index 4b76f74c5..742625cc2 100644
+--- a/drivers/firmware/efi/libstub/zboot.c
++++ b/drivers/firmware/efi/libstub/zboot.c
+@@ -7,6 +7,34 @@
+ 
+ #include "efistub.h"
+ 
++/* Diagnostic-only progress bars on the hawaii framebuffer (BGRA8888).
++ * The production DebugLib is FrameBufferSerialPortLib, so raw pixel writes
++ * are visible on the phone screen without ConOut or any file protocol.
++ */
++#define HAWAII_FB_TRACE_BASE 0x9e000000UL
++#define HAWAII_FB_TRACE_STRIDE_PX 720UL
++
++static void hawaii_fb_trace(unsigned int stage)
++{
++	volatile u32 *bar, *p;
++	u32 color;
++	unsigned int x, y;
++
++	if (stage > 6)
++		return;
++	color = (u32[]){0xffff0000, 0xff00ff00, 0xff0000ff, 0xffffff00,
++			0xffff00ff, 0xff00ffff, 0xff000000}[stage];
++	bar = (volatile u32 *)(HAWAII_FB_TRACE_BASE +
++			       (200UL + stage * 150UL) * HAWAII_FB_TRACE_STRIDE_PX * 4UL +
++			       660UL * 4UL);
++	for (y = 0; y < 100; y++)
++		for (x = 0; x < 60; x++)
++			bar[y * HAWAII_FB_TRACE_STRIDE_PX + x] = color;
++	for (p = bar; p < bar + 100 * HAWAII_FB_TRACE_STRIDE_PX + 60; p += 16)
++		asm volatile("dc cvac, %0" : : "r"((unsigned long)p) : "memory");
++	asm volatile("dsb sy" : : : "memory");
++}
++
+ static unsigned long alloc_preferred_address(unsigned long alloc_size)
+ {
+ #ifdef EFI_KIMG_PREFERRED_ADDRESS
+@@ -40,6 +68,7 @@ efi_zboot_entry(efi_handle_t handle, efi_system_table_t *systab)
+ 	efi_status_t status;
+ 
+ 	WRITE_ONCE(efi_system_table, systab);
++	hawaii_fb_trace(0);
+ 
+ 	status = efi_bs_call(handle_protocol, handle,
+ 			     &LOADED_IMAGE_PROTOCOL_GUID, (void **)&image);
+@@ -51,6 +80,7 @@ efi_zboot_entry(efi_handle_t handle, efi_system_table_t *systab)
+ 	status = efi_handle_cmdline(image, &cmdline_ptr);
+ 	if (status != EFI_SUCCESS)
+ 		return status;
++	hawaii_fb_trace(1);
+ 
+ 	efi_info("Decompressing Linux Kernel...\n");
+ 
+@@ -91,9 +121,13 @@ efi_zboot_entry(efi_handle_t handle, efi_system_table_t *systab)
+ 		}
+ 	}
+ 
++	hawaii_fb_trace(2);
+ 	// Decompress the payload into the newly allocated buffer
+-	status = efi_zboot_decompress((void *)image_base, alloc_size) ?:
+-	         efi_stub_common(handle, image, image_base, cmdline_ptr);
++	status = efi_zboot_decompress((void *)image_base, alloc_size);
++	if (status == EFI_SUCCESS) {
++		hawaii_fb_trace(3);
++		status = efi_stub_common(handle, image, image_base, cmdline_ptr);
++	}
+ 
+ 	efi_free(alloc_size, image_base);
+ 	return status;
