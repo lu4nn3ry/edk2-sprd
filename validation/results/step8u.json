@@ -1,0 +1,15 @@
+{
+  "gate": "kernel-stage-probe-hardware",
+  "cycle": "/home/luan/unixnu/artifacts/cycles/20261130-021133-RAMESP-FBTRACE4/cycle.json",
+  "image_sha256": "f10ff84d1954b8b53e9e4f87a7d735f0f5d51319cbcd32125fd71a1badccd77a",
+  "kernel_sha256": "74bbb8ee4ceedeecbe5aa8a8a2a0e4ce93bccd5bf836ac80707cc69e3fb6e47e",
+  "checks": [
+    {"name": "ubuntu_ssh", "status": "FAIL", "evidence": "no SSH/ECM in 300s"},
+    {"name": "efi_stub_completed", "status": "PASS", "evidence": "cyan + white bars visible in right column (from prior v3 capture)"},
+    {"name": "kernel_stage_bars_visible", "status": "FAIL", "evidence": "no bars in x~600 column on photo file_34.jpg"},
+    {"name": "pstore_populated", "status": "FAIL", "evidence": "/sys/fs/pstore empty"},
+    {"name": "boot_b_intact", "status": "PASS", "evidence": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"},
+    {"name": "restored_to_b", "status": "PASS", "evidence": "slot _b, boot_completed=1, fallback_ok=true"}
+  ],
+  "summary": {"pass": 3, "fail": 3}
+}

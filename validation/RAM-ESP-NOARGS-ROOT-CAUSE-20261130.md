@@ -211,4 +211,29 @@ herdando `__noreturn`; corrigido o ponto de inserção, o kernel passou **13/13*
 `f10ff84d1954b8b53e9e4f87a7d735f0f5d51319cbcd32125fd71a1badccd77a`: estático
 **18/18** (`results/step8t.json`), ESP `804382ce…`.
 
+### Resultado do ciclo v4
+
+`20261130-021133-RAMESP-FBTRACE4`, imagem `f10ff84d…`:
+
+- sem SSH em 300 s; `/sys/fs/pstore` vazio;
+- nenhuma barra apareceu na coluna x≈600 (`file_34.jpg`);
+- `reset_mode: (2)-(normal)`, `wdgreboot=0` — diferente da v3, que teve
+  watchdog timeout;
+- `boot_b=9af73f3d…` intacto, slot `_b` restaurado, `fallback_ok=true`.
+
+A ausência de barras é ambígua: pode ser parada antes de `paging_init()` ou
+fault da própria escrita via `phys_to_virt(0x9e000000)` no hardware.
+
+### v5 — barras pré-paging com `early_ioremap()`
+
+A v5 usa `early_ioremap()` (janela de ~84 KB por barra) em sete pontos de
+`setup_arch()`: pós-`early_ioremap_init` (1), pós-`setup_machine_fdt` (2),
+pós-`efi_init` (3), pós-`arm64_memblock_init` (4), pós-`paging_init` (5),
+pós-`bootmem_init` (6) e fim de `setup_arch()` (7). As barras de
+`start_kernel()` são 8–13. Isso separa `head.S`/DTB/`efi_init` de MMU e
+descarta o risco de escrever no linear map antes de ele existir.
+
+Validação: kernel `2240beef…` 13/13 QEMU (`results/step8v.json`), imagem
+`76195c65…` 18/18 estático (`results/step8w.json`), ESP `c384963c…`.
+
 Nenhuma gravação em `boot_b`.
