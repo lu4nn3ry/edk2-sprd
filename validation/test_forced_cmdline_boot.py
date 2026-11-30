@@ -60,6 +60,19 @@ def main():
           "hawaii.dtb name present in image" if b"hawaii.dtb" in blob
           else "dtb name not found")
 
+    # The built-in cmdline roots by PARTUUID. A raw ext4 image (the SD-card
+    # payload) has the right filesystem UUID but no GPT, so it silently fails
+    # three checks and looks like a kernel handoff bug. Make that explicit.
+    try:
+        part_info = subprocess.run(["sgdisk", "-i", "1", str(args.rootfs)],
+                                   capture_output=True, text=True).stdout
+    except OSError:
+        part_info = ""
+    expected_partuuid = "B7A9C1DE-4F2A-4A1B-9A55-6D0A7F2E8C31"
+    check("rootfs_partuuid", expected_partuuid in part_info.upper(),
+          expected_partuuid if expected_partuuid in part_info.upper()
+          else "rootfs has no GPT partition with the cmdline PARTUUID")
+
     with tempfile.TemporaryDirectory(prefix="forced-cmdline-", dir=str(work_root)) as tmp:
         tmp = pathlib.Path(tmp)
         payload = tmp / "payload"
@@ -100,10 +113,14 @@ def main():
               "UEFI LoadImage of \\Image")
         # efi_info() is suppressed at the default log level; prove the DTB was
         # really used from the staged file by reading the kernel's own model.
-        dtb_used = ("Machine model: linux,dummy-virt" in text or
-                    "efi: Getting UEFI parameters from /chosen in DT" in text)
+        # The production DTB reports "Motorola Moto E32 (hawaii)", not the
+        # QEMU virt model, so any kernel-reported model is valid evidence.
+        model_line = next((line.strip() for line in text.splitlines()
+                           if "Machine model:" in line), "")
+        dtb_used = bool(model_line) or (
+            "efi: Getting UEFI parameters from /chosen in DT" in text)
         check("dtb_from_builtin_cmdline", dtb_used,
-              "kernel reports model/UEFI params from staged DTB")
+              model_line or "efi: Getting UEFI parameters from /chosen in DT")
         check("linux_started", "Linux version" in text,
               "kernel reached Linux version")
         check("rootfs_mounted", "VFS: Mounted root (ext4 filesystem)" in text,

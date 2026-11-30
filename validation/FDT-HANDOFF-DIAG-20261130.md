@@ -77,18 +77,37 @@ EFI) ou a cópia feita por `update_fdt()` em `drivers/firmware/efi/libstub/fdt.c
 
 ## 5. QEMU NÃO reproduz a parada do hardware
 
-- Com `qemu-virt.dtb` (`method = "hvc"`, `arm,psci-1.0`): 13/13.
-- Com DTB hawaii (`method = "smc"`, `arm,psci-0.2`): 8/13; GDB com kernel
-  `nokaslr` parava em `psci_0_2_init()` → `get_set_conduit_method()` (SMC não
-  é servido pelo QEMU `virt`) — artefato de emulação.
-- Com DTB hawaii adaptado para `hvc` + kernel `nokaslr`: GDB bate em
-  `bar7` e `bar8`, mas o harness continua 8/13 e não imprime `Linux version`
-  (o `pr_notice` é bufferizado até `console_init()`).
+- Com `qemu-virt.dtb` (`method = "hvc"`, `arm,psci-1.0`): 13/13 no gate 6.
+- Com DTB hawaii (`method = "smc"`, `arm,psci-0.2`): o kernel imprime
+  `HAWAII-FDT: PA=0x00000000f9630000 VA=ffffffffff5fe000 size=43414` e
+  `Machine model: Motorola Moto E32 (hawaii)`, provando que **o handoff do FDT
+  funciona em QEMU**. Depois disso o QEMU `virt` não serve SMC e o kernel
+  para em `psci_0_2_init()` → `__arm_smccc_smc` (`Oops - Undefined
+  instruction`, `Kernel panic`). Isso é artefato de emulação, não a falha do
+  hardware.
+- Com DTB hawaii adaptado para `hvc` (`90a44d91…`, somente QEMU) o PSCI passa;
+  a variante é usada apenas para checar o resto do boot local.
 
 Ou seja: **o harness local chega muito mais longe que o hardware**. Ele não
 consegue validar a correção da parada do hardware; só serve para checar
-regressão. Não tratar 13/13 com hawaii DTB como prova de que o hardware vai
+regressão. Não tratar um boot QEMU completo como prova de que o hardware vai
 subir.
+
+### Armadilha do rootfs de validação
+
+O kernel leva `root=PARTUUID=b7a9c1de-…` embutido. O arquivo canônico
+`rootfs-hw.img` (`99a76f27…`) é um ext4 cru para o cartão SD: tem o UUID
+correto, mas **não tem GPT**, então QEMU perde `rootfs_mounted`,
+`systemd_started` e `login_prompt` por causa errada. O wrapper
+`tools/wrap_hawaii_rootfs_gpt.py` reconstrói a geometria do gate 6 sem
+rebaixar o rootfs e com PARTUUID/disk GUID fixos.
+
+Além disso o rootfs de produção usa
+`TTYPath=/dev/ttyS1` no `hawaii-serial-getty.service`. No QEMU `virt` o
+console é `ttyAMA0`, então o getty fica preso em
+`Job dev-ttyAMA0.device/start running` mesmo depois de `systemd[1]`. Para o
+teste local, o rootfs GPT recebe uma cópia da unit com `TTYPath=/dev/ttyAMA0`;
+o rootfs do SD **não é alterado**.
 
 ## 6. Kernel de diagnóstico em construção
 
@@ -115,7 +134,15 @@ Config de diagnóstico acrescenta `earlycon=pl011,0x9000000 initcall_debug`
 apenas para o QEMU — **não entra na imagem de produção**.
 
 Build: `/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/build_fdt_diag_kernel.sh`, saída em
-`/home/luan/unixnu/artifacts/sd-ubuntu/kernel-fdtdiag-out`.
+`/home/luan/unixnu/artifacts/sd-ubuntu/kernel-fdtdiag-out`. Kernel final com
+mapa de cores corrigido e espelho `HAWAII-FDT:` no earlycon: `Image.zboot`
+`f3daece2853ec5116da2d376130ba21728a54ff7106c09527e63e9937973517d`, DTB
+`0208a66734294f7d3457b11e978db3e229425f0eaac8574e9a84c1ee54d2139c`.
+O firmware QEMU válido (`--qemu-semihost`) foi reconstruído em
+`$ART/fdtdiag/qemu-out/uefi-hawaii-kernel`
+`6177a6f72c7f31c5243e7c657b2dd3d97734bf2cdba65d3636d75f11265d4c7e`, porque a
+cópia antiga em `/tmp/opencode` desapareceu e o BootShim de outro ciclo
+produzia log vazio.
 
 **Este kernel é diagnóstico, não é imagem pronta para flash.** Só após ler as
 barras na próxima cycle (com consentimento e gate de commit) é que se pode
