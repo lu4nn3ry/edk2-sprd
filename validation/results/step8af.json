@@ -1,0 +1,26 @@
+{
+  "step": "8af",
+  "name": "set_active_a_plus_pstore_capture",
+  "date": "2026-11-30T04:55:12Z",
+  "evidence": "/home/luan/unixnu/artifacts/cycles/20261130-044512-OPENMAPPLE-PSTORE",
+  "image": "4bb69b4d876c0ef27443c44d5ef106b697fb41df6e3d9ad10890ff39c057913e",
+  "checks": [
+    {"name": "precheck_root", "pass": true, "detail": "uid 0 via mali_kroot"},
+    {"name": "fallback_hash_before", "pass": true, "detail": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"},
+    {"name": "boot_a_written_and_verified", "pass": true, "detail": "4bb69b4d876c0ef27443c44d5ef106b697fb41df6e3d9ad10890ff39c057913e"},
+    {"name": "set_active_a", "pass": true, "detail": "fastboot set_active a OKAY (successful_boot=1)"},
+    {"name": "fastboot_reboot", "pass": false, "detail": "reap_urb(0) failed: urb returned error: Protocol error; USB gadget lost"},
+    {"name": "adb_after_a", "pass": false, "detail": "device not found"},
+    {"name": "automatic_restore_to_b", "pass": false, "detail": "finally block could not reach the device"},
+    {"name": "visual_progress_bars", "pass": false, "detail": "file_39.jpg: only UEFI BDS text, no solid bars at x=100..179 or x=300..379"},
+    {"name": "manual_set_active_b", "pass": true, "detail": "fastboot set_active b OKAY, no reboot"},
+    {"name": "pstore_captured", "pass": false, "detail": "device was offline; capture skipped"},
+    {"name": "boot_b_written", "pass": true, "detail": "never written; hash unchanged in pre-check"},
+    {"name": "hardware_gate", "pass": false, "detail": "no Ubuntu/SSH/ECM in hardware"}
+  ],
+  "total": 12,
+  "passed": 6,
+  "failed": 6,
+  "gate": "FAIL",
+  "next_action": "Confirm slot _b on Android; repeat with --manual-boot (Power pressed by operator) and capture uboot_log/pstore after restore."
+}
