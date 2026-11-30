@@ -153,4 +153,22 @@ Validação local concluída antes de qualquer flash:
   `8620fde15b5aeda4aae9bd6398557b4b06133069279e26e3bad2bd60c7238420`, DTB de
   produção `0208a667…`, geometria/AVB inalterados.
 
+### Resultado do ciclo com barras no framebuffer
+
+`20261130-012759-RAMESP-FBTRACE`, imagem `a8288960…`:
+
+- SSH/ECM não responderam em 300 s; `/sys/fs/pstore` continuou vazio.
+- Foto `file_32.jpg` analisada por contagem de pixels: as quatro barras
+  apareceram em ordem (vermelho y≈792–884, verde 936–1029, azul 1074–1133,
+  amarelo 1231–1279). Logo o stub passou da entrada, do cmdline, da alocação
+  e da descompressão, e chegou a `efi_stub_common()`.
+- Mudança de comportamento: `reset_mode: (8)-(cm4_watchdog_timeout)`,
+  `wdgreboot=1`, watchdog raw `0x9` — antes eram `(2)-(normal)`. A parada
+  agora é depois das barras: montagem do FDT, `ExitBootServices` ou início do
+  kernel.
+- `boot_b=9af73f3d…` intacto, slot `_b` restaurado, `fallback_ok=true`.
+
+Próximo refinamento: barras 4/5/6 dentro de `fdt.c` (após `efi_load_dtb()`,
+antes e depois de `efi_exit_boot_services()`).
+
 Nenhuma gravação em `boot_b`.

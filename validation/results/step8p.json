@@ -1,0 +1,17 @@
+{
+  "gate": "framebuffer-stub-probe-hardware",
+  "cycle": "/home/luan/unixnu/artifacts/cycles/20261130-012759-RAMESP-FBTRACE/cycle.json",
+  "image_sha256": "a8288960557ed234474979bde317088228bddaf444536ae4d334d62b8aab9614",
+  "kernel_sha256": "b36b388b82df1a72307182421ebcca50130f2f7de82f8f4c927028d22a9d88b8",
+  "checks": [
+    {"name": "ubuntu_ssh", "status": "FAIL", "evidence": "no SSH/ECM in 300s"},
+    {"name": "stub_stage0_entry", "status": "PASS", "evidence": "red bar visible (y 792-884)"},
+    {"name": "stub_stage1_cmdline", "status": "PASS", "evidence": "green bar visible (y 936-1029)"},
+    {"name": "stub_stage2_alloc", "status": "PASS", "evidence": "blue bar visible (y 1074-1133)"},
+    {"name": "stub_stage3_decompress", "status": "PASS", "evidence": "yellow bar visible (y 1231-1279)"},
+    {"name": "no_watchdog_reset", "status": "FAIL", "evidence": "reset_mode (8)-(cm4_watchdog_timeout), wdgreboot=1"},
+    {"name": "boot_b_intact", "status": "PASS", "evidence": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"},
+    {"name": "restored_to_b", "status": "PASS", "evidence": "slot _b, boot_completed=1, fallback_ok=true"}
+  ],
+  "summary": {"pass": 6, "fail": 2}
+}
