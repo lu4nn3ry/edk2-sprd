@@ -1,0 +1,146 @@
+{
+  "gate": "ramroot-local",
+  "summary": {
+    "pass": 26,
+    "fail": 0,
+    "status": "PASS"
+  },
+  "artifacts": {
+    "boot_img_sha256": "8312a7ebb1948c6cc6e83352e9668750c4c8ee91b7e00951b75f4b8b13afda8e",
+    "esp_sha256": "8e620fc4b1623e501100735e593c733b41d8c5728746654a7df4872d6732fa1e",
+    "kernel_sha256": "49ef3c82a6b85afa904a18015a20405d1538dfef27ffc0ef1ca928b7364af692",
+    "initrd_sha256": "888287b4bb8048d107bbe18974ccd61bf80e94ff8307389669f9d2403a94704b"
+  },
+  "checks": [
+    {
+      "name": "base_sha256",
+      "status": "PASS",
+      "evidence": "4b14c18f7e90a063b61462ea1462a5732c154bf6adad594974fe6487cd98a8de"
+    },
+    {
+      "name": "kernel_sha256",
+      "status": "PASS",
+      "evidence": "49ef3c82a6b85afa904a18015a20405d1538dfef27ffc0ef1ca928b7364af692"
+    },
+    {
+      "name": "initrd_sha256",
+      "status": "PASS",
+      "evidence": "888287b4bb8048d107bbe18974ccd61bf80e94ff8307389669f9d2403a94704b"
+    },
+    {
+      "name": "cmdline_CONFIG_CMDLINE_FORCE=y",
+      "status": "PASS",
+      "evidence": "CONFIG_CMDLINE_FORCE=y"
+    },
+    {
+      "name": "cmdline_root=/dev/ram0",
+      "status": "PASS",
+      "evidence": "root=/dev/ram0"
+    },
+    {
+      "name": "cmdline_rdinit=/init",
+      "status": "PASS",
+      "evidence": "rdinit=/init"
+    },
+    {
+      "name": "cmdline_initrd_path",
+      "status": "PASS",
+      "evidence": "initrd=cpio in forced cmdline"
+    },
+    {
+      "name": "image_64mib",
+      "status": "PASS",
+      "evidence": "67108864"
+    },
+    {
+      "name": "boot_magic",
+      "status": "PASS",
+      "evidence": "b'ANDROID!'"
+    },
+    {
+      "name": "kernel_region_size",
+      "status": "PASS",
+      "evidence": "25360384"
+    },
+    {
+      "name": "avb_footer",
+      "status": "PASS",
+      "evidence": "AVBf"
+    },
+    {
+      "name": "esp_boot_sector",
+      "status": "PASS",
+      "evidence": "0x8008d0"
+    },
+    {
+      "name": "esp_sha_matches_standalone",
+      "status": "PASS",
+      "evidence": "8e620fc4b1623e501100735e593c733b41d8c5728746654a7df4872d6732fa1e"
+    },
+    {
+      "name": "esp_fat16",
+      "status": "PASS",
+      "evidence": "b'FAT16   '"
+    },
+    {
+      "name": "esp_mdir",
+      "status": "PASS",
+      "evidence": " Volume in drive : is HAWAIIESP  \n Volume Serial Number is 2026-1129\nDirectory for ::/\n\nHAWAII~1 TXT        58 2026-11-30  12:06  HAWAII-ESP.TXT\nIMAGE         1"
+    },
+    {
+      "name": "esp_file_IMAGE",
+      "status": "PASS",
+      "evidence": "49ef3c82a6b85afa904a18015a20405d1538dfef27ffc0ef1ca928b7364af692"
+    },
+    {
+      "name": "esp_file_HAWAII.DTB",
+      "status": "PASS",
+      "evidence": "0208a66734294f7d3457b11e978db3e229425f0eaac8574e9a84c1ee54d2139c"
+    },
+    {
+      "name": "esp_file_INITRD~1.GZ",
+      "status": "PASS",
+      "evidence": "888287b4bb8048d107bbe18974ccd61bf80e94ff8307389669f9d2403a94704b"
+    },
+    {
+      "name": "esp_startup_boots_image",
+      "status": "PASS",
+      "evidence": "echo off\necho === RAMROOT-RAMESP ===\nImage\npause"
+    },
+    {
+      "name": "qemu_edk2",
+      "status": "PASS",
+      "evidence": "Unisoc Woa Project edk2-sprd"
+    },
+    {
+      "name": "qemu_kernel",
+      "status": "PASS",
+      "evidence": "Linux version"
+    },
+    {
+      "name": "qemu_initramfs",
+      "status": "PASS",
+      "evidence": "Unpacking initramfs"
+    },
+    {
+      "name": "qemu_marker",
+      "status": "PASS",
+      "evidence": "HAWAII-RAM-ROOT-OK"
+    },
+    {
+      "name": "qemu_fb_marker",
+      "status": "PASS",
+      "evidence": "HAWAII-RAM-ROOT-OK-FB"
+    },
+    {
+      "name": "qemu_getty",
+      "status": "PASS",
+      "evidence": "hawaii login:"
+    },
+    {
+      "name": "qemu_no_panic",
+      "status": "PASS",
+      "evidence": "nenhum panic"
+    }
+  ]
+}
