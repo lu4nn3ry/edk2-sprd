@@ -85,8 +85,12 @@ EFI) ou a cópia feita por `update_fdt()` em `drivers/firmware/efi/libstub/fdt.c
   para em `psci_0_2_init()` → `__arm_smccc_smc` (`Oops - Undefined
   instruction`, `Kernel panic`). Isso é artefato de emulação, não a falha do
   hardware.
-- Com DTB hawaii adaptado para `hvc` (`90a44d91…`, somente QEMU) o PSCI passa;
-  a variante é usada apenas para checar o resto do boot local.
+- Com DTB hawaii adaptado para `hvc` (`90a44d91…`, somente QEMU) o PSCI passa
+  (`PSCIv1.1 detected`, `Using standard PSCI v0.2 function IDs`), mas o kernel
+  de diagnóstico estoura em `hawaii_ktrace_main()` ao desenhar a barra 8 num
+  framebuffer que o `virt` não tem (`Oops 0x96000046`, level 2 translation
+  fault). Isso é artefato da sonda visual, não regressão do kernel; a variante
+  `hvc` não é gate.
 
 Ou seja: **o harness local chega muito mais longe que o hardware**. Ele não
 consegue validar a correção da parada do hardware; só serve para checar

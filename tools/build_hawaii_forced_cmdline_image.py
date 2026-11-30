@@ -25,6 +25,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kernel", required=True, help="forced-cmdline Image.zboot")
     ap.add_argument("--dtb", required=True, help="production hawaii DTB")
+    ap.add_argument("--uefi", default=(
+        "/home/luan/unixnu/artifacts/cycles/20261129-wdt-intclr/"
+        "uefi-hawaii-kernel"),
+        help="production BootShim + UEFI firmware (no QEMU semihosting)")
     ap.add_argument("--outdir", required=True)
     args = ap.parse_args()
     out = pathlib.Path(args.outdir)
@@ -46,7 +50,7 @@ def main():
     subprocess.run([
         "python3", str(ROOT / "tools/pack_hawaii_bootimg.py"),
         "--device", "hawaii", "--outdir", str(production),
-        "--kernel", "/home/luan/unixnu/artifacts/cycles/20261129-wdt-intclr/uefi-hawaii-kernel",
+        "--kernel", args.uefi,
         "--esp", str(production / "hawaii-esp.img"),
     ], check=True)
     image = production / "boot-hawaii-avb.img"
@@ -55,6 +59,7 @@ def main():
     print(f"esp_sha256={sha(production / 'hawaii-esp.img')}")
     print(f"kernel_sha256={sha(payload / 'Image')}")
     print(f"dtb_sha256={sha(payload / 'hawaii.dtb')}")
+    print(f"uefi_sha256={sha(args.uefi)}")
 
 
 if __name__ == "__main__":
