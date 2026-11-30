@@ -72,10 +72,13 @@ def main() -> int:
         work = Path(tmp)
         image = work / "esp.img"
         image.write_bytes(b"\0" * ESP_SIZE)
-        # One sector per cluster keeps FAT32 valid on a 16 MiB volume; a fixed
-        # serial makes the artifact reproducible across builds.
+        # One sector per cluster gives 32768 clusters on a 16 MiB volume.
+        # That is below the FAT32 minimum (65525), so mkfs.vfat would create
+        # a non-compliant FAT32 that FatDxe refuses to mount. Use FAT16 for
+        # volumes below 32 MiB; a fixed serial keeps builds reproducible.
+        fat_bits = 16 if ESP_SIZE < 32 * 1024 * 1024 else 32
         subprocess.run(
-            ["mkfs.vfat", "-F32", "-s", "1", "-i", "0x20261129",
+            ["mkfs.vfat", f"-F{fat_bits}", "-s", "1", "-i", "0x20261129",
              "-n", VOLUME_LABEL, str(image)],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )

@@ -1,0 +1,22 @@
+{
+  "gate": "hawaii-ram-esp-kernel-payload",
+  "date": "2026-11-30",
+  "checks": [
+    {"name": "esp_16mib_fat16", "status": "PASS", "evidence": "mkfs.vfat -F16 -s 1; FatDxe mounts the volume"},
+    {"name": "blockio_published", "status": "PASS", "evidence": "HawaiiEspDxe: RAM ESP 0x86000000 + 0x1000000 as BlockIo"},
+    {"name": "fat_mounted", "status": "PASS", "evidence": "Installed Fat filesystem on FF66EE98"},
+    {"name": "startup_nsh_executed", "status": "PASS", "evidence": "FSOpen: Open '\\startup.nsh' Success"},
+    {"name": "efi_kernel_loaded", "status": "PASS", "evidence": "FSOpen: Open '\\Image' Success"},
+    {"name": "dtb_loaded", "status": "PASS", "evidence": "FSOpen: Open 'qemu-virt.dtb' Success"},
+    {"name": "linux_started", "status": "PASS", "evidence": "Linux version 7.1.0-rc1-g4a5b97b821b8-dirty"},
+    {"name": "rootfs_mounted", "status": "PASS", "evidence": "VFS: Mounted root (ext4 filesystem) readonly on device 254:1"},
+    {"name": "systemd_running", "status": "PASS", "evidence": "systemd[1]: systemd 255.4-1ubuntu8.19 running in system mode"},
+    {"name": "handoff_marker", "status": "PASS", "evidence": "HAWAII-UBUNTU-HANDOFF-OK"},
+    {"name": "login_prompt", "status": "PASS", "evidence": "Ubuntu 24.04.5 LTS hawaii ttyAMA0 / hawaii login:"},
+    {"name": "no_exception", "status": "PASS", "evidence": "no Synchronous Exception / ASSERT in log"}
+  ],
+  "summary": {"pass": 12, "fail": 0, "gate": "PASS locally"},
+  "log": "/home/luan/unixnu/artifacts/cycles/20261130-ram-esp-kernel-payload/qemu/qemu-run-fat16.log",
+  "report": "validation/RAM-ESP-KERNEL-PAYLOAD-20261130.md",
+  "device_write": false
+}
