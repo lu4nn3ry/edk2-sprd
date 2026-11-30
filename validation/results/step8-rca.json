@@ -1,0 +1,25 @@
+{
+  "gate": "sdroot-hardware-panic-rca",
+  "timestamp": "2026-11-30T13:55:00Z",
+  "ok": true,
+  "device_written_this_step": false,
+  "failed_cycle": "20261130-133152-SDROOT-UBUNTU",
+  "checks": [
+    {"name": "kernel_identical_to_control", "result": "PASS", "detail": "5a1b0d82e20a9ecb"},
+    {"name": "dtb_identical_to_control", "result": "PASS", "detail": "3db8098fbe2b609c"},
+    {"name": "cmdline_identical_to_control", "result": "PASS"},
+    {"name": "panic_localized_after_switchroot", "result": "PASS", "detail": "misc+0x3000 = HYBRIS:switchroot-sd"},
+    {"name": "initrd_no_longer_creates_usb_gadget", "result": "PASS"},
+    {"name": "rndis_created_by_systemd_after_configfs", "result": "PASS"},
+    {"name": "static_validation_19_checks", "result": "PASS"},
+    {"name": "qemu_ssh_on_exact_image", "result": "PASS", "detail": "HAWAII-SSH-OK; Ubuntu 24.04.5 LTS; both services active"},
+    {"name": "android_fallback_restored", "result": "PASS", "detail": "slot _b, boot_completed=1, boot_b=9af73f3d536c148a"}
+  ],
+  "sha256": {
+    "boot_a_image": "541b183fff01cb5946e7ef78ceabf74fe55dd354118a28f11993659c3481f0ed",
+    "initrd_production": "47c609e8285c0c36490180ebfc76172af7b2cbccbd8d9b926b41c165bcf96f81",
+    "initrd_qemu": "5d672c6fceacc407759ebcee999c4d63c5e325138af909e2e23fdfede9e81fd9",
+    "qemu_ssh_log": "f0f54f8165998765f44f3e183899c066435fbc2a6c29b158ee4745131840e65d"
+  },
+  "next": "rerun local QEMU SSH proof on this exact image, then one controlled hardware cycle"
+}
