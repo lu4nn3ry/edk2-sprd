@@ -143,4 +143,14 @@ no framebuffer (`0x9e000000`, 720x1600, BGRA8888, `dc cvac` + `dsb sy`):
 A foto da tela dirá qual foi a última barra desenhada, sem depender de
 ConOut, filesystem ou do Android.
 
+Validação local concluída antes de qualquer flash:
+
+- Kernel `b36b388b82df1a72307182421ebcca50130f2f7de82f8f4c927028d22a9d88b8`:
+  `test_forced_cmdline_boot.py` → **13/13** (`results/step8n.json`), com
+  `startup.nsh` sem argumentos, até `hawaii login:`.
+- Imagem de produção `a8288960557ed234474979bde317088228bddaf444536ae4d334d62b8aab9614`:
+  `test_ram_esp_bootimg.py` → **18/18** (`results/step8o.json`), ESP
+  `8620fde15b5aeda4aae9bd6398557b4b06133069279e26e3bad2bd60c7238420`, DTB de
+  produção `0208a667…`, geometria/AVB inalterados.
+
 Nenhuma gravação em `boot_b`.

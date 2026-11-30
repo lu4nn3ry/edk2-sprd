@@ -26,7 +26,7 @@ BASE = pathlib.Path('/home/luan/unixnu/artifacts/sd-ubuntu')
 IMAGE = pathlib.Path(
     '/home/luan/unixnu/artifacts/cycles/20261130-fbtrace-production/'
     'production/boot-hawaii-avb.img')
-EXPECTED_IMAGE = '6712c4a4f1e4b8a7cdb7560771693258f77b559b3c2fba326c00e470877fe5e7'
+EXPECTED_IMAGE = 'a8288960557ed234474979bde317088228bddaf444536ae4d334d62b8aab9614'
 EXPECTED_B = '9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce'
 MISC_BOOTLOADER = BASE / 'misc.bootloader.bin'
 BROM_RESTORE = pathlib.Path(
