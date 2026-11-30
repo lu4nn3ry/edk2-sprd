@@ -29,6 +29,11 @@ import re
 import subprocess
 import tempfile
 
+# Never use /tmp: the user powers the machine off and /tmp is lost.
+_PERSISTENT_TMP = "/home/luan/unixnu/artifacts/qemu-work"
+os.makedirs(_PERSISTENT_TMP, exist_ok=True)
+tempfile.tempdir = _PERSISTENT_TMP
+
 # Constant and structure definition is in
 # system/tools/mkbootimg/include/bootimg/bootimg.h
 BOOT_MAGIC = 'ANDROID!'

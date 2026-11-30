@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DEFAULT_OUT = Path('/tmp/opencode/hawaii-kernel-out')
+DEFAULT_OUT = Path('/home/luan/unixnu/artifacts/sd-ubuntu/kernel-ktrace7-out')
 EXPECTED_COMMIT = '4a5b97b821b846f9a25a99a4fdcb3040fd910965'
 REQUIRED_CONFIG = (
     'CONFIG_ARCH_SPRD=y',

@@ -15,8 +15,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Never use /tmp: the user powers the machine off and /tmp is lost.
+WORK = Path('/home/luan/unixnu/artifacts/qemu-work')
+WORK.mkdir(parents=True, exist_ok=True)
+tempfile.tempdir = str(WORK)
+
 REPO = Path(__file__).resolve().parent.parent
-DEFAULT_LOG = Path('/tmp/opencode/hawaii-qemu-out/qemu-run.log')
+DEFAULT_LOG = Path('/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/qemu-out/qemu-run.log')
 
 
 def digest(path):
@@ -37,7 +42,7 @@ def bootshim_disassembly(extra_flag=''):
     config = (REPO / 'configs/ums9230.conf').read_text()
     base = re.search(r'^FD_BASE=(\S+)', config, re.MULTILINE).group(1)
     size = re.search(r'^FD_SIZE=(\S+)', config, re.MULTILINE).group(1)
-    with tempfile.TemporaryDirectory(prefix='hawaii-wdt-', dir='/tmp/opencode') as tmp:
+    with tempfile.TemporaryDirectory(prefix='hawaii-wdt-') as tmp:
         elf = Path(tmp) / 'BootShim.elf'
         cmd = ['aarch64-linux-gnu-gcc', '-c', str(source), '-o', str(elf),
                f'-DUEFI_BASE={base}', f'-DUEFI_SIZE={size}']

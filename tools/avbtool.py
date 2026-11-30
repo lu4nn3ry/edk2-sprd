@@ -37,6 +37,11 @@ import sys
 import tempfile
 import time
 
+# Never use /tmp: the user powers the machine off and /tmp is lost.
+_PERSISTENT_TMP = "/home/luan/unixnu/artifacts/qemu-work"
+os.makedirs(_PERSISTENT_TMP, exist_ok=True)
+tempfile.tempdir = _PERSISTENT_TMP
+
 # Keep in sync with libavb/avb_version.h.
 AVB_VERSION_MAJOR = 1
 AVB_VERSION_MINOR = 3

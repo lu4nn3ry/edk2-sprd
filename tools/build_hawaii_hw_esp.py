@@ -18,6 +18,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Never use /tmp: the user powers the machine off and /tmp is lost.
+WORK = Path("/home/luan/unixnu/artifacts/qemu-work")
+WORK.mkdir(parents=True, exist_ok=True)
+tempfile.tempdir = str(WORK)
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "payloads" / "hawaii-esp"
 ESP_SIZE = 0x01000000  # 16 MiB, matches the .quad in HawaiiEspDxe/BootShim
