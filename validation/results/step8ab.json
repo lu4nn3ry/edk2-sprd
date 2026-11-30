@@ -1,0 +1,14 @@
+{
+  "gate": "v6-efi-novamap-hardware",
+  "cycle": "/home/luan/unixnu/artifacts/cycles/20261130-022839-RAMESP-FBTRACE6-NOVAMAP/cycle.json",
+  "image_sha256": "fb2ea71735afc2af4e724040e659d97f6c049b49230911013a9da5b22f39108a",
+  "kernel_sha256": "4411ab80d091c93ae90deca8b325b8909a1598a9cea528a0ca764ce9d8468d8c",
+  "checks": [
+    {"name": "ubuntu_ssh", "status": "FAIL", "evidence": "no SSH/ECM in 300s"},
+    {"name": "efi_novamap_effect", "status": "FAIL", "evidence": "bar pattern identical to v5; SVAM not the isolated cause"},
+    {"name": "pstore_populated", "status": "FAIL", "evidence": "/sys/fs/pstore empty"},
+    {"name": "boot_b_intact", "status": "PASS", "evidence": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"},
+    {"name": "restored_to_b", "status": "PASS", "evidence": "slot _b, boot_completed=1, fallback_ok=true"}
+  ],
+  "summary": {"pass": 2, "fail": 3}
+}

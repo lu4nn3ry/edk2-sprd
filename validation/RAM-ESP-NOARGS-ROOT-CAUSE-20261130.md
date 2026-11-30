@@ -254,4 +254,21 @@ próprio EFI stub (`efi-stub-helper.c`), que então retorna logo após
 Validação: kernel `4411ab80…` 13/13 QEMU (`results/step8y.json`), imagem
 `fb2ea717…` 18/18 estático (`results/step8z.json`), ESP `eb631d00…`.
 
+### Resultado do ciclo v6
+
+`20261130-022839-RAMESP-FBTRACE6-NOVAMAP`, imagem `fb2ea717…`: sem SSH em
+300 s, pstore vazio, `reset_mode: (2)-(normal)`, `boot_b` intacto e slot `_b`
+restaurado. Padrão de barras idêntico ao da v5 — `SetVirtualAddressMap()` não
+é a causa isolada.
+
+### v7 — só barras do kernel, na metade esquerda
+
+Para eliminar o brilho do bloco branco do EFI e o wrap vertical, a v7 remove
+todas as barras do EFI stub (já provadas) e mantém apenas as 13 barras do
+kernel em x≈100, 80×16 px, espaçadas de 22 linhas (todas cabem na área visível).
+Mantém `efi=novamap` para mudar uma variável por vez.
+
+Validação: kernel `5861788b…` 13/13 QEMU (`results/step8aa.json`), imagem
+`d1e2fa6d…` 18/18 estático (`results/step8ac.json`), ESP `2d3ad045…`.
+
 Nenhuma gravação em `boot_b`.
