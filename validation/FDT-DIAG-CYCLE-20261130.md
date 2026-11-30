@@ -57,16 +57,34 @@ o framebuffer.
 | verde | 24 | scan aceitou | problema está depois do scan |
 | branco | 25 | aceito sem machine name | DTB sem `model` |
 
-## Execução (somente depois dos gates locais)
+## Execução — tentativa 1 (falso negativo, 04:35)
 
-1. `device_status` + `verify_fallback` (somente leitura).
-2. `run_cycle` com `image` =
-   `/home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/cycle-fdtdiag-hw/production/boot-hawaii-avb.img`,
-   `change = "FDTDIAG-BARS"`, `confirm = "RUN-CYCLE"`.
-3. Hash de `boot_a` antes/depois; log pela geração mais nova do `uboot_log`;
-   classificador corrigido do worktree UniXNU.
-4. Pedir foto ao usuário no instante certo; ler as barras 20–25.
-5. Restaurar para `_b` e reconfirmar `boot_b`, `boot_completed=1`,
-   `fallback_ok=true`.
-6. Só depois implementar a correção definitiva, validar e fechar o gate com
-   Ubuntu responsivo em hardware.
+`run_cycle` com o `misc` one-try A (`change = "FDTDIAG-BARS"`,
+job `20261130-043527-b1939524-cycle`) gravou a imagem e voltou para `_b` com
+`fallback_ok=true`, mas a geração mais nova que tentou A (slot 10, gen 1855,
+reclassificada com o script corrigido) parou em `cert_key` sem
+`sprd_get_all_imgversion()`/`img_ver[]`/`UNIXNU:`/`DARWINBOOT:`. É o mesmo
+falso negativo documentado no gate 18: one-try escreve A com
+`successful_boot=0` e o cboot desvia antes da verificação RPMB; nenhum boot
+one-try chegou ao shim, independentemente da imagem. Evidência:
+`/home/luan/unixnu/artifacts/cycles/20261130-043533-FDTDIAG-BARS/`.
+
+**Não repetir `run_cycle` com esta imagem.** O caminho válido é o seletor
+persistente com `successful_boot=1`:
+
+```
+python3 /home/luan/unixnu/hawaii-unixnu/.local/work/restart-hawaii/scripts/hawaii-setactive-cycle.py \
+  --config /home/luan/unixnu/hawaii-unixnu/.local/work/xnu-prep/hawaii-cycle.json \
+  --image /home/luan/unixnu/artifacts/sd-ubuntu/fdtdiag/cycle-fdtdiag-hw/production/boot-hawaii-avb.img \
+  --expected-image 4bb69b4d876c0ef27443c44d5ef106b697fb41df6e3d9ad10890ff39c057913e
+```
+
+O script usa `adb reboot-bootloader` → `fastboot set_active a` →
+`fastboot reboot`, restaura `_b` no `finally` e captura o `uboot_log`/pstore
+**depois** da restauração (um boot A que falha normalmente não volta ao ADB).
+`boot_b` nunca é escrito; `fastboot flash`/`erase`/`boot` continuam proibidos.
+
+Depois do ciclo: pedir foto ao usuário no instante certo para ler as barras
+20–25, reclassificar pela geração mais nova, confirmar `slot=_b` +
+`boot_b=9af73f3d…` + `boot_completed=1`, registrar relatório e só então
+implementar a correção definitiva.
