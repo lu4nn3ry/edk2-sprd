@@ -1,0 +1,70 @@
+{
+  "gate": "forced-cmdline-hardware-ubuntu",
+  "cycle": "/home/luan/unixnu/artifacts/cycles/20261130-010339-RAMESP-FORCEDCMDLINE/cycle.json",
+  "checks": [
+    {
+      "name": "image_sha256",
+      "status": "PASS",
+      "evidence": "bc3ac6b9b90a86bb633f28800a2aea05217a1eb9b8881d326b90afeb5074c742"
+    },
+    {
+      "name": "slot_selection_a",
+      "status": "FAIL",
+      "evidence": "fastboot set_active a"
+    },
+    {
+      "name": "ubuntu_ssh",
+      "status": "FAIL",
+      "evidence": "False"
+    },
+    {
+      "name": "uname_linux_arm64",
+      "status": "FAIL",
+      "evidence": ""
+    },
+    {
+      "name": "ubuntu_24_04",
+      "status": "FAIL",
+      "evidence": ""
+    },
+    {
+      "name": "systemd_running",
+      "status": "FAIL",
+      "evidence": ""
+    },
+    {
+      "name": "usb_gadget_or_interface",
+      "status": "FAIL",
+      "evidence": ""
+    },
+    {
+      "name": "no_watchdog_reset",
+      "status": "PASS",
+      "evidence": "[]"
+    },
+    {
+      "name": "fallback_ok",
+      "status": "PASS",
+      "evidence": "True"
+    },
+    {
+      "name": "boot_b_intact",
+      "status": "PASS",
+      "evidence": "9af73f3d536c148a32ac56c4c8ccd764e3ff43efcb5ed3be50da98fd8b24bbce"
+    },
+    {
+      "name": "restored_to_b",
+      "status": "PASS",
+      "evidence": "True"
+    },
+    {
+      "name": "boot_completed",
+      "status": "PASS",
+      "evidence": "1"
+    }
+  ],
+  "summary": {
+    "pass": 6,
+    "fail": 6
+  }
+}

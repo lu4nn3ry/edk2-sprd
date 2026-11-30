@@ -78,5 +78,24 @@ argumentos receba `dtb=`, `root=` e `console=`:
   ESP `2ed520a606b962c439073440dd8959d5f82efc83578b4beb6214e23b3bc573a5`,
   DTB de produção `0208a667…`, geometria/AVB inalterados.
 
-Nenhum flash foi feito até aqui. Próximo passo: ciclo único controlado em
-`boot_a` com `bc3ac6b9…`, espera SSH/ECM e restauração para `_b`.
+## Ciclo de hardware — avanço real, gate ainda FAIL
+
+`20261130-010339-RAMESP-FORCEDCMDLINE`, imagem `bc3ac6b9…`:
+
+- `boot_a` gravado e `set_active a`; `boot_b=9af73f3d…` intacto; restauração
+  para `_b` concluída, `boot_completed=1`, `fallback_ok=true`.
+- Geração 1838, slot A, `stage=kernel`, `reset_mode: (2)-(normal)`, **sem**
+  `cm4_watchdog_timeout`.
+- Foto da tela (mensagem 1873): `FSOpen: Open '\Image' Success` **e**
+  `FSOpen: Open '\hawaii.dtb' Success`. Antes do cmdline embutido o DTB nunca
+  era aberto — o stub seguia com FDT vazio. Portanto a correção chegou ao
+  hardware e passou do ponto que causava o silêncio.
+- SSH/ECM ainda não responderam em 300 s
+  (`validation/results/step8j.json`: 6 PASS/6 FAIL). A parada agora está
+  depois da carga do DTB: realocação/`ExitBootServices`, boot do kernel ou
+  userspace/rootfs na SD.
+
+Próximo diagnóstico: habilitar `CONFIG_PSTORE_CONSOLE=y` e
+`CONFIG_PSTORE_RAM=y` no kernel (o DTB já traz `ramoops@fff80000` com
+`console-size=0x8000`) e ler `/sys/fs/pstore` no Android após o ciclo.
+Nenhuma gravação em `boot_b`.
